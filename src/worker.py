@@ -1,0 +1,89 @@
+"""Run shard i/M of an experiment's job list with P parallel processes.
+usage: python -I src/worker.py EXP SHARD NSHARDS PROCS OUTFILE [ITERS RESTARTS]
+"""
+import sys, os, json, time, hashlib
+from multiprocessing import Pool
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import units as U
+import jobs as J
+from run1 import solve, split_words
+
+ITERS, RESTARTS = 1000000, 4
+_cache = {}
+
+def jseed(job):
+    h = hashlib.sha256(json.dumps(job, sort_keys=True).encode()).hexdigest()
+    return int(h[:8], 16)
+
+def stratum_lines(st):
+    if st in ('A', 'B'): return U.load_lines(lang=st)
+    if st.startswith('H'): return U.load_lines(hand=st[1:])
+    raise ValueError(st)
+
+def real_words(job):
+    """Return the token stream (list of words=list of units) for the 'real'
+    text of this job: a Voynich stratum (E1) or planted ciphertext (P1/P2)."""
+    key = (job['exp'], job.get('stratum'), job.get('tok'), job['lm'], job.get('hom'),
+           job.get('n_tables'), job.get('seed'))
+    if key in _cache: return _cache[key]
+    if job['exp'] == 'E1':
+        L = stratum_lines(job['stratum'])
+        ws = U.tokenise_lines(L, job['tok'], U.fit_model(L, job['tok']))
+    elif job['exp'] == 'P1':
+        plain = open(os.path.join(U.DATA, 'lm', job['lm'] + '.heldout.txt')).read()
+        # take a random contiguous window of the held-out plaintext
+        need = (job['train'] + job['test']) * 3
+        start = (job['seed'] * 7919 * 13) % max(1, len(plain) - need)
+        start = plain.find(' ', start) + 1
+        p = plain[start:start + need]
+        alpha = len(set(p) - {' '})
+        nu = alpha if job['hom'] == 'simple' else int(job['hom'])
+        ws, _ = U.homophonic_plant(p, nu, 1000 + job['seed'])
+    elif job['exp'] == 'P2':
+        plain = open(os.path.join(U.DATA, 'lm', job['lm'] + '.heldout.txt')).read()
+        need = (job['train'] + job['test']) * 3
+        start = plain.find(' ', (job['seed'] * 104729) % max(1, len(plain) - need)) + 1
+        L = U.load_lines(lang='B')
+        cw, _ = U.naibbe_plant(plain[start:start + need], L, 2000 + job['seed'], n_tables=job['n_tables'])
+        lines = [dict(words=cw)]
+        ws = U.tokenise_lines(lines, job['tok'], U.fit_model(lines, job['tok']))
+    _cache[key] = ws
+    return ws
+
+def run_job(job):
+    t = time.time()
+    try:
+        ws = real_words(job)
+        need = job['train'] + job['test']
+        s = jseed(job)
+        if job['kind'] == 'real':
+            src = ws
+        elif job['kind'] == 'markov':
+            src = U.markov_surrogate(ws, job['order'], need + 10, s)
+        elif job['kind'] == 'shuffle':
+            src = U.shuffle_surrogate(ws, s)
+        tr, te = split_words(src, job['train'], job['test'])
+        lm = job.get('lm_attack', job['lm'])
+        r = solve(tr, te, lm, RESTARTS, ITERS, s % 100000)
+        out = dict(job, **{k: r[k] for k in ('train', 'test', 'units', 'test_unseen', 'n_train', 'n_test', 'restarts')})
+    except Exception as e:
+        out = dict(job, error=repr(e))
+    out['sec'] = round(time.time() - t, 1)
+    return out
+
+if __name__ == '__main__':
+    exp, shard, nsh, procs, outf = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
+    if len(sys.argv) > 6: ITERS = int(sys.argv[6])
+    if len(sys.argv) > 7: RESTARTS = int(sys.argv[7])
+    alljobs = J.EXPS[exp]()
+    mine = [j for i, j in enumerate(alljobs) if i % nsh == shard]
+    # group by real-text key so the per-process cache is effective
+    done = set()
+    if os.path.exists(outf):
+        for l in open(outf):
+            d = json.loads(l); d = {k: d[k] for k in alljobs[0] if k in d}
+    print(f'{exp} shard {shard}/{nsh}: {len(mine)} jobs', flush=True)
+    with Pool(procs) as pool, open(outf, 'a') as f:
+        for i, r in enumerate(pool.imap_unordered(run_job, mine, chunksize=4)):
+            f.write(json.dumps(r) + '\n'); f.flush()
+            if i % 20 == 0: print(i, r.get('sec'), r.get('error', ''), flush=True)

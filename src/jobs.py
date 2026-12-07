@@ -1,0 +1,68 @@
+"""Experiment job definitions (pre-registered grids).
+
+Each job is a dict; worker.py turns it into ciphertext (real / surrogate /
+planted), runs hsolve, and records the result.  Job lists are deterministic.
+
+E1  real Voynich strata x tokenisations x language models, with Markov
+    surrogate nulls of orders 1..3 and a unit-shuffle null.
+P1  power: planted homophonic ciphers of held-out plaintext, varying
+    homophone count and ciphertext length, with the same surrogate nulls.
+P2  power: planted Naibbe-class verbose ciphers, attacked with the same
+    tokenisations used on the real manuscript.
+"""
+import json, sys, itertools
+
+LMS_ALL = ['lat', 'lat_abj', 'ita', 'ita_abj', 'deu', 'deu_abj', 'ces', 'ces_abj',
+           'heb', 'ara', 'grc', 'grc_abj', 'fra', 'fra_abj', 'spa', 'spa_abj',
+           'pol', 'pol_abj', 'eng', 'eng_abj', 'tur', 'tur_abj', 'nah', 'nah_abj',
+           'hun', 'hun_abj']
+STRATA = ['A', 'B', 'H1', 'H2', 'H3', 'H4']
+TOKS_E1 = ['eva', 'glyph', 'bpe40', 'wh200']
+SURR = [('markov', 1), ('markov', 2), ('markov', 3), ('shuffle', 0)]
+NSURR = 5
+TRAIN, TEST = 4000, 2000
+
+def e1():
+    jobs = []
+    for st, tok, lm in itertools.product(STRATA, TOKS_E1, LMS_ALL):
+        base = dict(exp='E1', stratum=st, tok=tok, lm=lm, train=TRAIN, test=TEST)
+        jobs.append(dict(base, kind='real', rep=0))
+        for (sk, k), r in itertools.product(SURR, range(NSURR)):
+            jobs.append(dict(base, kind=sk, order=k, rep=r))
+    return jobs
+
+def p1():
+    jobs = []
+    for lm in ['lat', 'ita', 'deu', 'heb', 'ara', 'lat_abj', 'ces', 'eng']:
+        for hom in ['simple', 40, 80]:
+            for n in [500, 1000, 2000, 4000, 8000]:
+                for seed in range(2):
+                    base = dict(exp='P1', lm=lm, hom=hom, train=n, test=TEST, seed=seed)
+                    jobs.append(dict(base, kind='real', rep=0))
+                    for (sk, k), r in itertools.product(SURR[:3], range(NSURR)):
+                        jobs.append(dict(base, kind=sk, order=k, rep=r))
+                    # wrong-language control: same ciphertext, different LM
+                    wrong = 'ita' if lm != 'ita' else 'lat'
+                    jobs.append(dict(base, kind='real', rep=0, lm_attack=wrong))
+    return jobs
+
+def p2():
+    jobs = []
+    for lm in ['lat', 'ita']:
+        for nt in [1, 2, 6]:
+            for tok in ['glyph', 'half', 'wh150', 'wh300']:
+                for n in [2000, 8000, 20000]:
+                    for seed in range(2):
+                        base = dict(exp='P2', lm=lm, n_tables=nt, tok=tok, train=n, test=4000, seed=seed)
+                        jobs.append(dict(base, kind='real', rep=0))
+                        for r in range(NSURR):
+                            jobs.append(dict(base, kind='markov', order=1, rep=r))
+                            jobs.append(dict(base, kind='markov', order=2, rep=r))
+    return jobs
+
+EXPS = {'E1': e1, 'P1': p1, 'P2': p2}
+
+if __name__ == '__main__':
+    for e in sys.argv[1:]:
+        js = EXPS[e]()
+        print(e, len(js))

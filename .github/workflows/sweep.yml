@@ -1,0 +1,42 @@
+name: sweep
+on:
+  workflow_dispatch:
+    inputs:
+      exp: {description: 'experiment id (E1,P1,P2,...)', required: true}
+      shards: {description: 'number of shards', default: '20'}
+      iters: {description: 'SA iterations', default: '1000000'}
+      restarts: {description: 'SA restarts', default: '4'}
+permissions:
+  contents: read
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: python3 -c "import json;print('matrix='+json.dumps(list(range(int('${{ inputs.shards }}')))))" >> "$GITHUB_OUTPUT"
+  run:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install numpy
+      - uses: actions/cache@v4
+        with:
+          path: data/lang_raw
+          key: langraw-v1
+      - run: scripts/build_data.sh
+      - run: python3 -I src/worker.py ${{ inputs.exp }} ${{ matrix.shard }} ${{ inputs.shards }} $(nproc) out_${{ matrix.shard }}.jsonl ${{ inputs.iters }} ${{ inputs.restarts }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.exp }}-shard-${{ matrix.shard }}
+          path: out_${{ matrix.shard }}.jsonl

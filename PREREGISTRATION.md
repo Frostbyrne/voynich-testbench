@@ -1,0 +1,44 @@
+# Pre-registration: calibrated decipherability tests on the Voynich manuscript
+
+Committed **before** any real-manuscript (E1) sweep was run. Git history is the timestamp.
+After this commit, changes to the decision rules are allowed only as a logged amendment at the end of this file.
+
+## Question
+For each cipher class C (a tokenisation of the EVA stream into cipher units, plus a many-to-one substitution of units into plaintext letters) and each candidate plaintext language L, does the Voynich text contain L-like structure that a fitted key **transfers to held-out text** better than surrogate texts do? The surrogates preserve the manuscript's own local statistics.
+
+## Data
+- ZL transliteration v3b (Zandbergen & Landini, 13 May 2025, CC0).
+- Paragraph text only (`unit_type P`).
+- Words containing `?` or rare glyphs are dropped. Uncertain spaces (`,`) count as word breaks.
+- Strata:
+  - Currier A and Currier B;
+  - Davis hands 1–4.
+
+## Method
+- **Solver:** `src/hsolve.c`. Simulated annealing, 4 restarts × 1,000,000 proposals, then a greedy polish.
+- **Plaintext model:** an order-4 character LM with interpolated absolute discounting. It is trained on 80% of a Bible text in L; spaces are removed, and abjad variants have vowels removed.
+- **Blocks:** the key is fitted on the first 4,000 cipher units of the stream (TRAIN) and applied unchanged to the next 2,000 units (TEST).
+- **Statistic:** `S = mean log P(char)` of the TEST decryption.
+- **Tokenisations:**
+  - `eva`: raw EVA characters;
+  - `glyph`: EVA characters with ch/sh/cth/ckh/cph/cfh/ee/i-runs merged;
+  - `bpe40`: 40 BPE merges over glyphs, i.e. multi-glyph chunks as verbose-cipher units;
+  - `wh200`: the 200 most frequent word types kept whole, other words split into prefix and suffix (a Naibbe-class attack).
+- **Nulls:** five surrogates each of the following kinds, built from the same stratum and tokenisation and solved identically:
+  - order-1 Markov chain over units (word boundary included as a symbol);
+  - order-2 Markov chain, the **primary null**;
+  - order-3 Markov chain;
+  - unit shuffle.
+
+## Decision rules
+1. **Effect.** `Δ_k = S_real − mean(S_surrogate,k)`. The z-score is computed against the surrogate standard deviation, pooled across LMs within each (stratum, tokenisation, k) cell, because five replicates per cell are too few for a stable standard deviation.
+2. **Positive finding** for (C, L), requiring all of the following:
+   - (a) `Δ_2 > 0` with one-sided p < 0.05 after Holm correction over all 624 (stratum × tokenisation × LM) tests, against the pooled surrogate distribution;
+   - (b) `Δ_2` at least the 5th percentile of `Δ_2` for correctly keyed planted ciphers of the same class and length (P1/P2);
+   - (c) it **replicates** in at least one other stratum written in the same Currier language;
+   - (d) `Δ_2` for L exceeds the median `Δ_2` over all other LMs by more than the wrong-language margin seen in P1.
+3. **Negative finding** ("class C with language L is disfavoured at the tested length"): (2a) fails **and** the P1/P2 power at the same class and length is at least 0.8. If power is below 0.8, the class is reported as **untestable at this length**, not as ruled out.
+4. **Power** (P1/P2): the detection rate of planted ciphers. A plant counts as detected when its `S_real` exceeds all five order-2 surrogates and `Δ_2` is above the 95th percentile of `Δ_2` among surrogate-vs-surrogate comparisons.
+
+## Not claimed in advance
+No decipherment is expected. The deliverable is calibrated power curves plus whichever positive or negative findings the rules produce, all reported.
