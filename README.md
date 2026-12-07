@@ -1,7 +1,7 @@
 # voynich-testbench
 
 **Calibrated, pre-registered decipherability tests on the Voynich manuscript (Beinecke MS 408).**
-Write-up: https://frostbyrne.github.io/voynich-testbench/
+Write-up: https://frostbyrne.github.io/voynich-testbench/ · Preprint (PDF): https://frostbyrne.github.io/voynich-testbench/voynich-testbench-preprint.pdf
 
 ## Headline results
 
