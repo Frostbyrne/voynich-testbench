@@ -1,5 +1,7 @@
 name: sweep
 on:
+  push:
+    branches: [run-trigger]
   workflow_dispatch:
     inputs:
       exp: {description: 'experiment id (E1,P1,P2,...)', required: true}
