@@ -16,10 +16,12 @@ LMS_ALL = ['lat', 'lat_abj', 'ita', 'ita_abj', 'deu', 'deu_abj', 'ces', 'ces_abj
            'heb', 'ara', 'grc', 'grc_abj', 'fra', 'fra_abj', 'spa', 'spa_abj',
            'pol', 'pol_abj', 'eng', 'eng_abj', 'tur', 'tur_abj', 'nah', 'nah_abj',
            'hun', 'hun_abj']
-STRATA = ['A', 'B', 'H1', 'H2', 'H3', 'H4']
+STRATA = ['A', 'B']                      # hands: see e1h()
 TOKS_E1 = ['eva', 'glyph', 'bpe40', 'wh200']
 SURR = [('markov', 1), ('markov', 2), ('markov', 3), ('shuffle', 0)]
 NSURR = 5
+# replicates per null kind: order-2 Markov is the primary null
+NREP = {('markov', 1): 2, ('markov', 2): 5, ('markov', 3): 2, ('shuffle', 0): 1}
 TRAIN, TEST = 4000, 2000
 
 def e1():
@@ -27,8 +29,19 @@ def e1():
     for st, tok, lm in itertools.product(STRATA, TOKS_E1, LMS_ALL):
         base = dict(exp='E1', stratum=st, tok=tok, lm=lm, train=TRAIN, test=TEST)
         jobs.append(dict(base, kind='real', rep=0))
-        for (sk, k), r in itertools.product(SURR, range(NSURR)):
-            jobs.append(dict(base, kind=sk, order=k, rep=r))
+        for (sk, k) in SURR:
+            for r in range(NREP[(sk, k)]):
+                jobs.append(dict(base, kind=sk, order=k, rep=r))
+    return jobs
+
+def e1h():
+    """Secondary: Davis hands 1-4, two attack tokenisations, all LMs, primary null only."""
+    jobs = []
+    for st, tok, lm in itertools.product(['H1', 'H2', 'H3', 'H4'], ['glyph', 'wh200'], LMS_ALL):
+        base = dict(exp='E1H', stratum=st, tok=tok, lm=lm, train=TRAIN, test=TEST)
+        jobs.append(dict(base, kind='real', rep=0))
+        for r in range(5):
+            jobs.append(dict(base, kind='markov', order=2, rep=r))
     return jobs
 
 def p1():
@@ -39,8 +52,8 @@ def p1():
                 for seed in range(2):
                     base = dict(exp='P1', lm=lm, hom=hom, train=n, test=TEST, seed=seed)
                     jobs.append(dict(base, kind='real', rep=0))
-                    for (sk, k), r in itertools.product(SURR[:3], range(NSURR)):
-                        jobs.append(dict(base, kind=sk, order=k, rep=r))
+                    for r in range(5):
+                        jobs.append(dict(base, kind='markov', order=2, rep=r))
                     # wrong-language control: same ciphertext, different LM
                     wrong = 'ita' if lm != 'ita' else 'lat'
                     jobs.append(dict(base, kind='real', rep=0, lm_attack=wrong))
@@ -55,12 +68,11 @@ def p2():
                     for seed in range(2):
                         base = dict(exp='P2', lm=lm, n_tables=nt, tok=tok, train=n, test=4000, seed=seed)
                         jobs.append(dict(base, kind='real', rep=0))
-                        for r in range(NSURR):
-                            jobs.append(dict(base, kind='markov', order=1, rep=r))
+                        for r in range(5):
                             jobs.append(dict(base, kind='markov', order=2, rep=r))
     return jobs
 
-EXPS = {'E1': e1, 'P1': p1, 'P2': p2}
+EXPS = {'E1': e1, 'E1H': e1h, 'P1': p1, 'P2': p2}
 
 if __name__ == '__main__':
     for e in sys.argv[1:]:

@@ -8,7 +8,7 @@ import units as U
 import jobs as J
 from run1 import solve, split_words
 
-ITERS, RESTARTS = 1000000, 4
+ITERS, RESTARTS = 300000, 3
 _cache = {}
 
 def jseed(job):
@@ -26,7 +26,7 @@ def real_words(job):
     key = (job['exp'], job.get('stratum'), job.get('tok'), job['lm'], job.get('hom'),
            job.get('n_tables'), job.get('seed'))
     if key in _cache: return _cache[key]
-    if job['exp'] == 'E1':
+    if job['exp'] in ('E1', 'E1H'):
         L = stratum_lines(job['stratum'])
         ws = U.tokenise_lines(L, job['tok'], U.fit_model(L, job['tok']))
     elif job['exp'] == 'P1':

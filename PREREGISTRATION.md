@@ -42,3 +42,11 @@ For each cipher class C (a tokenisation of the EVA stream into cipher units, plu
 
 ## Not claimed in advance
 No decipherment is expected. The deliverable is calibrated power curves plus whichever positive or negative findings the rules produce, all reported.
+
+## Amendment 1 (before any E1 result existed; the sweeps queued earlier were cancelled before running)
+The shared CI budget was cut to 3 concurrent jobs, so the compute was reduced:
+- **Solver:** 3 restarts × 300,000 proposals. The temperature default is 0.1·N·n/units. At this setting, 80-homophone Latin is recovered at 4,000 units.
+- **Primary analysis:** Currier A and B only.
+- **Davis hands 1–4:** moved to a secondary experiment (E1H) with tokenisations glyph and wh200 and the order-2 null only.
+- **Replicates per cell:** order-2 Markov × 5 (primary), order-1 × 2, order-3 × 2, shuffle × 1.
+- **Decision rule 2(c):** "replicates in another stratum" now means the corresponding E1H hands.

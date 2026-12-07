@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       exp: {description: 'experiment id (E1,P1,P2,...)', required: true}
-      shards: {description: 'number of shards', default: '20'}
-      iters: {description: 'SA iterations', default: '1000000'}
-      restarts: {description: 'SA restarts', default: '4'}
+      shards: {description: 'number of shards', default: '3'}
+      iters: {description: 'SA iterations', default: '300000'}
+      restarts: {description: 'SA restarts', default: '3'}
 permissions:
   contents: read
 jobs:
@@ -24,6 +24,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         shard: ${{ fromJson(needs.prep.outputs.matrix) }}
     steps:
