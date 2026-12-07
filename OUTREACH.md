@@ -7,7 +7,7 @@ The rule for this log: only verified results are shared, with one post per venue
 |---|---|---|---|
 | 2026-12-07 | Public repo with description, topics, README headline, CITATION.cff, MIT licence | https://github.com/Frostbyrne/voynich-testbench | done |
 | 2026-12-07 | GitHub Pages write-up | https://frostbyrne.github.io/voynich-testbench/ | done |
-| 2026-12-07 | Tagged release v1.0.0 | https://github.com/Frostbyrne/voynich-testbench/releases | done |
+| 2026-12-07 | Tagged release v1.0.0, then v1.1.0 (adds P3, Greshko's actual Naibbe ciphertext) | https://github.com/Frostbyrne/voynich-testbench/releases | done |
 
 ## Drafted (needs a human account; not filed)
 
@@ -17,7 +17,7 @@ The rule for this log: only verified results are shared, with one post per venue
 - **Body:**
   > I ran a pre-registered, fully reproducible study measuring how much "substitution solver vs surrogate" tests can actually tell us about the VMS. Short version:
   > 1. Power depends on null order. Planted ciphers are detected 50–100% of the time against order-2 Markov surrogates, but only about 6% against order-3 surrogates with an order-4 LM. That is chance level, even for simple substitution.
-  > 2. Naibbe-class verbose ciphers (6 tables, synthetic tables after Greshko 2025) were never detected by blind segmentations up to 20k units. With oracle segmentation, detection is about 50%.
+  > 2. Naibbe verbose ciphers can't be detected by blind solver attacks. That holds for Greshko's own published Pliny ciphertext: oracle segmentation detects it at 20k units (2/2 blocks), while blind segmentations go 0/6, even with up to 14M proposals. So solver nulls on the VMS say nothing about the Naibbe class.
   > 3. On ZL v3b (Currier A/B × 4 tokenisations × 26 LMs), 3/208 tests pass Holm. None replicates across hands or re-solves, and the "decryptions" are letter loops. Glyph-level homophonic substitution of Latin, Italian, German, Czech and English is disfavoured where power ≥ 0.8. Hebrew, Arabic and vowelless plaintexts are underpowered.
   > 4. No generator I implemented reproduces the line-position effects on held-out folios. That covers self-citation, table-and-grille, Naibbe-class and Markov.
   >
