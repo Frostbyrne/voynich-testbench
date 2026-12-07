@@ -117,6 +117,11 @@ Planted-cipher controls measure how often each test would have caught a real cip
 {{TABLE_P3}}
 <p>Oracle segmentation detects the genuine Naibbe cipher at 20,000 units, but not at 8,000. Even then the held-out decryption reaches only S ≈ −2.48, against −1.89 for genuine Latin: a partial solve.</p>
 <p>The blind tokenisations that one can actually apply to the manuscript never detect it. This is the verbose cipher whose statistics most resemble the manuscript's, yet calibrated solver-versus-surrogate tests, ours included, cannot see it without knowing the segmentation.</p>
+<h3>Could a smarter blind segmentation help? (Amendment 5)</h3>
+<p>We built an unsupervised two-morph segmentation (<code>src/seg2.py</code>). Every word type is either kept whole or split into prefix + suffix, by hard-EM with an MDL cost per new unit type. It reproduces Greshko's true segmentation for 84.7% of tokens, against 70% and 60% for the fixed rules.</p>
+<p>It still does <strong>not</strong> detect his ciphertext: 0 of 2 blocks at 20,000 units, with real −2.83 and −2.78 against surrogate maxima of −2.69 and −2.70. The segmentation cost λ was even tuned on that same ciphertext, which makes this an optimistic test.</p>
+<p>Under the pre-registered rule, the corresponding manuscript test (E1N: 16 cells, 3 real solves each) is therefore uninformative. Its cells all fall below their surrogates (z from −0.8 to −13), as the planted Naibbe cipher also did.</p>
+<p>Lesson: a solver needs essentially exact segmentation before a Naibbe-class cipher becomes visible. Getting 85% of segmentations right is not enough.</p>
 <p>A direct 3M-iteration check (<code>results/naibbe_iters.md</code>) fully solved one of two six-table oracle runs. Blind attacks stayed at surrogate level, e.g. −2.77 vs −2.77.</p>
 
 <h2>Result 3: the manuscript itself</h2>

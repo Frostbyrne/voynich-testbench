@@ -109,3 +109,8 @@ E1 used a fixed 600k iterations. Its multi-unit tokenisations (bpe40, wh200) may
 - **(ii) Signal.** A cell signals when the *mean* z of its 3 real solves exceeds the Holm-corrected one-sided threshold over 16 cells (α = 0.05), using the cell's own surrogate standard deviation.
 - **(iii) Decipherment-level fit.** A signalling cell additionally needs the mean held-out S of its real solves to reach the 5th percentile of genuine plaintext for that language (`results/lm_ceilings.json`).
 - **Claims.** Only (ii) and (iii) together would be claimed as evidence for a Naibbe-class cipher in that language.
+
+### Outcome of Amendment 5
+- **P3, seg2_50:** Greshko's ciphertext is detected in 0 of 2 blocks at 20,000 units (real −2.831 and −2.777; surrogate maxima −2.690 and −2.699) and in 0 of 2 at 8,000.
+- **Rule (i) fails**, so **E1N is uninformative** and is not interpreted.
+- **For the record:** all 16 E1N cells have negative mean z (−0.8 to −13.1), and no cell approaches the plaintext ceiling.

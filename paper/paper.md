@@ -100,6 +100,8 @@ The mechanism: an order-*k* surrogate of a substitution cipher is itself a subst
 
 Even when detected, the oracle decryption reaches only *S* ≈ −2.48, against −1.89 for genuine Latin. Synthetic Naibbe-class tables behave the same way.
 
+We also tried a smarter blind attack: an unsupervised MDL two-morph segmentation that reproduces 84.7% of the true segmentation. It still fails to detect the cipher (0 of 2 blocks at 20,000 units), so its pre-registered application to the manuscript is uninformative by rule.
+
 **The manuscript (E1, E1H, F1).**
 
 - Three of the 208 primary tests pass Holm: Currier B with Hungarian under word/half tokenisation (z = 5.9), Greek under BPE (4.3), and Hungarian under glyphs (3.5).
