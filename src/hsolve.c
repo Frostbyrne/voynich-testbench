@@ -100,13 +100,26 @@ int main(int argc, char **argv){
       }
       if(s>bs){bs=s; memcpy(bk,key,U*sizeof(int));}
     }
-    /* greedy polish (non-null letters + null) */
+    /* greedy polish: incremental for letter->letter moves */
     memcpy(key,bk,U*sizeof(int)); s=total(c,n,key,q,cpos,&m);
-    for(int pass=0, improved=1; improved && pass<20; pass++){ improved=0;
-      for(int a=0;a<np;a++){ int u=present[a]; int old=key[u], bl=old; double bsc=s;
-        for(int l=0;l<L;l++){ if(l==old) continue; key[u]=l; double t=total(c,n,key,q,cpos,&m); if(t>bsc+1e-9){bsc=t; bl=l;} }
-        key[u]=bl; s=total(c,n,key,q,cpos,&m); if(bl!=old) improved=1; }
+    for(int pass=0, improved=1; improved && pass<30; pass++){ improved=0;
+      for(int a=0;a<np;a++){ int u=present[a]; int old=key[u];
+        if(old==NUL) continue;
+        st++; int mm=0;
+        for(int k=0;k<cnt[u];k++){ int pos=cpos[occ[u][k]];
+          int lo=pos-N+1; if(lo<0) lo=0; int hi=pos; if(hi>m-N) hi=m-N;
+          for(int w=lo; w<=hi; w++) if(stamp[w]!=st){stamp[w]=st; wl[mm++]=w;} }
+        double base=0; for(int k=0;k<mm;k++) base+=win(q,wl[k]);
+        int bl=old; double bd=0;
+        for(int l=0;l<A;l++){ if(l==old) continue;
+          for(int k=0;k<cnt[u];k++) q[cpos[occ[u][k]]]=l;
+          double t=0; for(int k=0;k<mm;k++) t+=win(q,wl[k]);
+          if(t-base>bd+1e-9){bd=t-base; bl=l;} }
+        for(int k=0;k<cnt[u];k++) q[cpos[occ[u][k]]]=bl;
+        if(bl!=old){ key[u]=bl; s+=bd; improved=1; }
+      }
     }
+    s=total(c,n,key,q,cpos,&m);
     rsc[r]=s;
     if(s>gbest){ gbest=s; memcpy(best,key,U*sizeof(int)); }
   }

@@ -79,6 +79,9 @@ def tokenise_lines(lines, scheme, model=None):
     if scheme.startswith('bpe'):
         return [apply_bpe(w, model) for w in words]
     if scheme == 'half': return [halves(w, model) for w in words]
+    if scheme.startswith('wh'):   # top-K word types whole, the rest split
+        keep, pre = model
+        return [[w] if w in keep else halves(w, pre) for w in words]
     if scheme == 'word': return [[w] for w in words]
     raise ValueError(scheme)
 
@@ -86,6 +89,9 @@ def fit_model(lines, scheme):
     words = [w for l in lines for w in l['words']]
     if scheme.startswith('bpe'): return learn_bpe(words, int(scheme[3:]))
     if scheme == 'half': return learn_prefixes(words)
+    if scheme.startswith('wh'):
+        K = int(scheme[2:])
+        return (set(w for w, _ in collections.Counter(words).most_common(K)), learn_prefixes(words))
     return None
 
 # ---------------------------------------------------------------- surrogates
