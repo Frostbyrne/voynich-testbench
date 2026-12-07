@@ -119,7 +119,7 @@ def e1_section(key):
     rows = [[t['stratum'], t['tok'], t['lm'], f"{t['S_real']:.3f}", f"{t['S_null_mean']:.3f}", f"{t['delta']:+.3f}",
              f"{t['z']:+.2f}", f"{t.get('p_holm', float('nan')):.3g}", f"{t.get('ceiling', float('nan')):.2f}"] for t in top]
     return (f'<p>{n} primary tests (stratum × tokenisation × language model, order-2 Markov null). '
-            f'<strong>{len(sig)} survive Holm correction at α = 0.05.</strong> The 12 largest z-scores:</p>'
+            f'<strong>{len(sig)} survive{"s" if len(sig) == 1 else ""} Holm correction at α = 0.05.</strong> The 12 largest z-scores:</p>'
             + table(['stratum', 'tokenisation', 'LM', 'S real', 'S null (mean)', 'Δ', 'z', 'p (Holm)', 'genuine-plaintext S'], rows))
 
 NICE = {'train_boot': 'real TRAIN text, paragraph bootstrap (reference)', 'selfcite': 'self-citation (Timm & Schinner style)',
