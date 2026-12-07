@@ -85,3 +85,9 @@ E1 used a fixed 600k iterations. Its multi-unit tokenisations (bpe40, wh200) may
   - the F1 re-solves, which show that the survivors came from single-solve luck;
   - the plaintext-ceiling diagnostic;
   - the finding that z computed from surrogate spread alone is overdispersed (sd 1.40 across 208 tests).
+
+## Amendment 4 (power experiment; added after the outcome above, does not change it)
+**P3** uses Greshko's own published Naibbe ciphertext as the planted control: Pliny, *Naturalis Historia* XVI, 34,764 tokens. The source is github.com/greshko/naibbe-cipher at commit b17f1ce, under an MIT-style licence; the Cryptologia paper is cited.
+- **Oracle segmentation** comes from the published tables. 52,641 units, 396 unit types, 0 misaligned tokens.
+- **Blind tokenisations:** wh150p150, wh200 and glyph, as used on the manuscript.
+- **Design:** 8,000 and 20,000 TRAIN units; 2 disjoint blocks; search budget scaled to unit types (7,500 per type); 5 order-2 surrogates per cell.

@@ -75,6 +75,21 @@ def p2():
                             jobs.append(dict(base, kind='markov', order=2, rep=r))
     return jobs
 
+def p3():
+    """Amendment 4: Greshko's ACTUAL Naibbe ciphertext (Pliny NH XVI, 34,764 tokens,
+    published tables) as the planted control.  Oracle segmentation (from the tables)
+    vs blind tokenisations used on the manuscript; two disjoint blocks; search budget
+    scaled to unit count; 5 order-2 surrogates per cell."""
+    jobs = []
+    for tok in ['oracle', 'wh150p150', 'wh200', 'glyph']:
+        for n in [8000, 20000]:
+            for seed in range(2):           # seed = block index (offset 0 / 26000 units)
+                base = dict(exp='P3', lm='lat', tok=tok, train=n, test=4000, seed=seed, ipu=7500)
+                jobs.append(dict(base, kind='real', rep=0))
+                for r in range(5):
+                    jobs.append(dict(base, kind='markov', order=2, rep=r))
+    return jobs
+
 def p2s():
     """Amendment 3: Naibbe-class power with iterations scaled to unit count
     (>= 7500 proposals per unit type), oracle vs best blind attack."""
@@ -109,7 +124,7 @@ def f1():
                         jobs.append(dict(base, kind='markov', order=2, rep=r))
     return jobs
 
-EXPS = {'F1': f1, 'P2S': p2s, 'E1': e1, 'E1H': e1h, 'P1': p1, 'P2': p2}
+EXPS = {'P3': p3, 'F1': f1, 'P2S': p2s, 'E1': e1, 'E1H': e1h, 'P1': p1, 'P2': p2}
 
 if __name__ == '__main__':
     for e in sys.argv[1:]:

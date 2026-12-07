@@ -210,3 +210,38 @@ def naibbe_plant(plain, lines, seed, n_tables=6, ratios=(5, 2, 2, 2, 1, 1), p_un
             out.append(p + x); otok.append([p + '-', '-' + x]); i += 2
     if oracle: return out, otok
     return out, dict(n_tables=n_tables, alpha=''.join(alpha))
+
+# ---------------------------------------------------------------- Greshko's actual Naibbe ciphertext
+def greshko_naibbe():
+    """Greshko (2025) Naibbe encryption of Pliny, Naturalis Historia XVI, with
+    the aligned respaced plaintext (github.com/greshko/naibbe-cipher, commit
+    b17f1ce; MIT-style licence, cite the Cryptologia paper).
+    Returns (cipher_words, oracle_tokens, n_misaligned): oracle tokens split
+    bigram words into prefix|suffix using the published tables."""
+    d = os.path.join(DATA, 'raw', 'naibbe')
+    import csv
+    T = collections.defaultdict(set)
+    for row in csv.DictReader(open(os.path.join(d, 'naibbe_tables.csv'), encoding='utf-8-sig')):
+        state, table, letter = row['code'].split('_')
+        T[(state, letter)].add(row['glyphs'])
+    C = open(os.path.join(d, 'nathist_output_ciphertext.txt')).read().split('\n')
+    P = open(os.path.join(d, 'nathist_pre_encryption_respaced_plaintext.txt')).read().split('\n')
+    words, otok, bad = [], [], 0
+    for cl, pl in zip(C, P):
+        cw, pw = cl.split(), pl.split()
+        if len(cw) != len(pw):
+            bad += 1; continue
+        for w, p in zip(cw, pw):
+            words.append(w)
+            if len(p) == 1:
+                otok.append([w])
+            else:
+                split = None
+                for k in range(1, len(w)):
+                    if w[:k] in T[('prefix', p[0])] and w[k:] in T[('suffix', p[1])]:
+                        split = k; break
+                if split is None:
+                    bad += 1; otok.append([w])
+                else:
+                    otok.append([w[:split] + '-', '-' + w[split:]])
+    return words, otok, bad

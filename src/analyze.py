@@ -122,6 +122,10 @@ if __name__ == '__main__':
     if p2s:
         summary['P2S_power'] = power(p2s, lambda d: (d['lm'], d['n_tables'], d['tok'], d['train'], d['seed']),
                                      lambda k: (k[1], k[2], k[3]))
+    p3 = load(raw, 'P3')
+    if p3:
+        summary['P3_power'] = power(p3, lambda d: (d['lm'], d['tok'], d['train'], d['seed']),
+                                    lambda k: (k[1], k[2]))
     f1 = load(raw, 'F1')
     if f1:
         C = collections.defaultdict(lambda: collections.defaultdict(list))

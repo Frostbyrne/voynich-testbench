@@ -58,6 +58,14 @@ def real_words(job):
         else:
             lines = [dict(words=cw)]
             ws = U.tokenise_lines(lines, job['tok'], U.fit_model(lines, job['tok']))
+    elif job['exp'] == 'P3':
+        cw, otok, _ = U.greshko_naibbe()
+        ws = otok if job['tok'] == 'oracle' else U.tokenise_lines([dict(words=cw)], job['tok'],
+                                                                    U.fit_model([dict(words=cw)], job['tok']))
+        off = 26000 * job['seed']
+        c, i = 0, 0
+        while i < len(ws) and c < off: c += len(ws[i]); i += 1
+        ws = ws[i:]
     _cache[key] = ws
     return ws
 
