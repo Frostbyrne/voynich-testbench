@@ -25,7 +25,14 @@ Planted-cipher controls measure how often each test would have caught a real cip
   <li>An attacker given the <em>true</em> segmentation reached only 50% power at 20,000 units. That is comparable in size to all of Currier B.</li>
   <li>A null result on the real manuscript therefore cannot rule this class out, whoever reports it.</li>
   </ul></li>
-<li><strong>The real manuscript:</strong> {{E1_SENTENCE}}</li>
+<li><strong>The real manuscript:</strong> <strong>no language-specific signal.</strong>
+  <ul>
+  <li>Three of the 208 pre-registered primary tests pass Holm correction, all in Currier B: Hungarian twice, Greek once.</li>
+  <li>None meets the other pre-registered criteria. Hungarian fails to replicate in either Currier-B scribal hand (z from −0.3 to −7.3).</li>
+  <li>The "decryptions" are non-linguistic letter loops ("telo s teks ttes ttte le tetes…"). They score far below genuine Hungarian or Greek (−3.75 and −2.35 against −1.91).</li>
+  <li>The statistic's own distribution is overdispersed, with a negative tail (down to z = −5.2) as extreme as the positive one.</li>
+  </ul>
+  Where power is at least 0.8, glyph- and EVA-level homophonic substitution of Latin, Italian, German, Czech and English Bible-like text is disfavoured.</li>
 <li><strong>Line structure.</strong>
   <ul>
   <li>No generator we implemented reproduces the manuscript's line-position effects on held-out folios: self-citation, table-and-grille, Naibbe-class cipher, character Markov chains, or natural-language plaintexts.</li>
@@ -104,6 +111,14 @@ Planted-cipher controls measure how often each test would have caught a real cip
 {{E1}}
 <h3>Secondary (Davis hands 1–3; glyph and word/half tokenisations)</h3>
 {{E1H}}
+<h3>Why the three Holm survivors are not findings</h3>
+<p>The pre-registration required four things of a positive finding: Holm significance, a margin at least as large as planted ciphers produce, replication in another stratum of the same Currier language, and language specificity. The three Currier-B survivors fail as follows.</p>
+<ol>
+<li><strong>No replication.</strong> Hands 2 and 3 carry all the Currier-B text. Hungarian gives z = −0.9 and −3.6 in hand 2 and −0.3 and −7.3 in hand 3. Greek BPE could not be re-tested in the hands; Greek glyphs in hand 3 give z = 3.2, which does not survive Holm.</li>
+<li><strong>Not a decipherment.</strong> Correct planted solves reach the score of genuine plaintext, about −1.6 to −1.9. The manuscript decryptions sit 0.4–1.8 nats per character below the 5th percentile of genuine Hungarian or Greek. What they read like (glyph tokenisation, Hungarian model): <code>telo s teks ttes ttte le tetes ttele setes ztetes ele…</code>. This is a low-entropy loop that the Hungarian model happens to reward ("te", "le" and "tele" are frequent in Hungarian). The real manuscript's highly repetitive word families map onto such loops more consistently than order-2 surrogates do.</li>
+<li><strong>Overdispersed statistic.</strong> Across all 208 primary tests, z has standard deviation 1.40 and symmetric tails: 13 tests have |z| &gt; 3, and 10 of those are <em>negative</em>. Each real score is one stochastic solve, while the surrogate spread used for z ignores the variance of the real solve.</li>
+</ol>
+<p><strong>Lesson for anyone running calibrated solver tests:</strong> report several independent real solves per cell, or an empirically calibrated null of z. Without one of these, roughly 1–2% of cells will look "significant" for reasons unrelated to language. A post-hoc follow-up (F1) measures solver-seed, block-position and transcription variance for these three cells; see <code>results/F1.md</code>.</p>
 
 <h2>Result 4: generation hypotheses against 17 held-out signatures</h2>
 <p><strong>Setup.</strong> Generators were fitted on odd folios and scored on even folios: 30 replicates each, Holm correction within each generator. Their parameters were fitted on word-level and character-level signatures only. Line-position, edge-coupling and long-range signatures were never used in fitting.</p>

@@ -10,7 +10,7 @@ SER = ['var(--s1)', 'var(--s2)', 'var(--s3)']
 
 def line_chart(series, xs, title, ylab, xlab='cipher units in TRAIN block (log scale)', ymin=0, ymax=1, yfmt='{:.0%}', ref=None):
     """series: list of (label, [y per x]); xs: numeric x values (log scale)."""
-    W, H, L, R, T, B = 560, 300, 56, 110, 24, 46
+    W, H, L, R, T, B = 640, 320, 56, 150, 40, 46
     lx = [math.log(x) for x in xs]
     X = lambda v: L + (math.log(v) - lx[0]) / (lx[-1] - lx[0]) * (W - L - R)
     Y = lambda v: T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B)
@@ -25,15 +25,30 @@ def line_chart(series, xs, title, ylab, xlab='cipher units in TRAIN block (log s
     o.append(f'<text x="14" y="{(T+H-B)/2}" class="axl" text-anchor="middle" transform="rotate(-90 14 {(T+H-B)/2})">{ylab}</text>')
     if ref is not None:
         o.append(f'<line x1="{L}" x2="{W-R}" y1="{Y(ref):.1f}" y2="{Y(ref):.1f}" class="ref"/>')
-        o.append(f'<text x="{W-R+4}" y="{Y(ref)+4:.1f}" class="tick">{yfmt.format(ref)} target</text>')
+        o.append(f'<text x="{L+4}" y="{Y(ref)-5:.1f}" class="tick">{yfmt.format(ref)} power target</text>')
+    # legend row (always present for >= 2 series)
+    lx0 = L
+    for si, (lab, ys) in enumerate(series):
+        o.append(f'<rect x="{lx0}" y="10" width="12" height="12" rx="3" fill="{SER[si]}"/>')
+        o.append(f'<text x="{lx0+17}" y="20" class="dlab">{html.escape(lab)}</text>')
+        lx0 += 30 + 7 * len(lab)
+    ends = []
     for si, (lab, ys) in enumerate(series):
         pts = [(X(x), Y(y)) for x, y in zip(xs, ys) if y is not None]
         o.append(f'<polyline fill="none" stroke="{SER[si]}" stroke-width="2" points="' + ' '.join(f'{a:.1f},{b:.1f}' for a, b in pts) + '"/>')
         for (a, b), x, y in zip(pts, xs, ys):
             o.append(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="4.5" fill="{SER[si]}" stroke="var(--surface)" stroke-width="2"><title>{html.escape(lab)} · {x:,} units: {yfmt.format(y)}</title></circle>')
-        a, b = pts[-1]
-        o.append(f'<text x="{a+8:.1f}" y="{b+4:.1f}" class="dlab">{html.escape(lab)}</text>')
+        ends.append([pts[-1][1], pts[-1][0], lab])
+    # de-collide end labels (min 15px apart)
+    ends.sort()
+    for i in range(1, len(ends)):
+        if ends[i][0] - ends[i-1][0] < 15: ends[i][0] = ends[i-1][0] + 15
+    for yy, xx, lab in ends:
+        o.append(f'<text x="{xx+9:.1f}" y="{yy+4:.1f}" class="dlab">{html.escape(lab)}</text>')
     o.append('</svg>')
+    # table view
+    o.append('<details><summary class="small">Data table</summary>' + table(['series'] + [f'{x:,}' for x in xs],
+             [[lab] + [yfmt.format(y) if y is not None else '–' for y in ys] for lab, ys in series]) + '</details>')
     return '\n'.join(o)
 
 def table(head, rows):
