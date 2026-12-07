@@ -7,7 +7,7 @@ authors:
 repository-code: "https://github.com/Frostbyrne/voynich-testbench"
 url: "https://frostbyrne.github.io/voynich-testbench/"
 license: MIT
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-07"
 keywords: [Voynich manuscript, cryptanalysis, homophonic cipher, verbose cipher, Naibbe cipher, statistical power, surrogate data]
 references:
