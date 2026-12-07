@@ -23,8 +23,9 @@ def stratum_lines(st):
 def real_words(job):
     """Return the token stream (list of words=list of units) for the 'real'
     text of this job: a Voynich stratum (E1) or planted ciphertext (P1/P2)."""
+    # NB: planted streams depend on train/test length (plaintext window size), so they are in the key
     key = (job['exp'], job.get('stratum'), job.get('tok'), job['lm'], job.get('hom'),
-           job.get('n_tables'), job.get('seed'))
+           job.get('n_tables'), job.get('seed'), job['train'], job['test'])
     if key in _cache: return _cache[key]
     if job['exp'] in ('E1', 'E1H'):
         L = stratum_lines(job['stratum'])
@@ -67,6 +68,9 @@ def run_job(job):
         elif job['kind'] == 'shuffle':
             src = U.shuffle_surrogate(ws, s)
         tr, te = split_words(src, job['train'], job['test'])
+        ntr, nte = sum(map(len, tr)), sum(map(len, te))
+        if ntr < job['train'] or nte < 0.98 * job['test']:
+            raise RuntimeError(f'stream too short: train {ntr}/{job["train"]} test {nte}/{job["test"]}')
         lm = job.get('lm_attack', job['lm'])
         r = solve(tr, te, lm, RESTARTS, ITERS, s % 100000)
         out = dict(job, S_train=r['train'], S_test=r['test'],
