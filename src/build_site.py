@@ -99,6 +99,17 @@ def fig_p2s():
             rows.append(r)
     return table(['tables', 'attack', '8,000 units', '20,000 units'], rows)
 
+def fig_p3():
+    P = S.get('P3_power', {}); rows = []
+    for tok, lab in (('oracle', 'oracle segmentation (published tables)'), ('wh150p150', 'blind: top-150 + 150 prefixes'),
+                     ('wh200', 'blind: top-200 words + halves'), ('glyph', 'blind: glyphs')):
+        r = [lab]
+        for n in (8000, 20000):
+            v = P.get(json.dumps([tok, n]))
+            r.append(f"{v['power']*v['n']:.0f}/{v['n']} (Δ {v['delta_median']:+.2f})" if v else '–')
+        rows.append(r)
+    return table(['attack', '8,000 units', '20,000 units'], rows)
+
 def fig_f1():
     import statistics as st_
     g = {}
@@ -147,6 +158,7 @@ page = (TEMPLATE
         .replace('{{TABLE_P2}}', fig_p2())
         .replace('{{TABLE_P2S}}', fig_p2s())
         .replace('{{TABLE_F1}}', fig_f1())
+        .replace('{{TABLE_P3}}', fig_p3())
         .replace('{{E1}}', e1_section('E1'))
         .replace('{{E1H}}', e1_section('E1H'))
         .replace('{{E3}}', e3_section()))

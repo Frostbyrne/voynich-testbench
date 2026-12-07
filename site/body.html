@@ -23,6 +23,7 @@ Planted-cipher controls measure how often each test would have caught a real cip
   <li>This class follows Greshko (2025): plaintext letters become whole words or prefix+suffix pairs, with six homophone tables.</li>
   <li>With six tables, blind segmentations of the planted ciphertext gave no detections above chance at any length up to 20,000 cipher units.</li>
   <li>An attacker given the <em>true</em> segmentation, with a search budget scaled to the unit count, reached only about 50% power at 20,000 units (n = 4 per cell). That is comparable in size to all of Currier B.</li>
+  <li>The same holds for <strong>Greshko's own published Naibbe ciphertext</strong>. Oracle segmentation detects it at 20,000 units in 2 of 2 blocks. Every blind attack fails in 0 of 6 attempts at that length, despite search budgets of up to 14M proposals.</li>
   <li>A null result on the real manuscript therefore cannot rule this class out, whoever reports it.</li>
   </ul></li>
 <li><strong>The real manuscript:</strong> <strong>no language-specific signal.</strong>
@@ -106,6 +107,16 @@ Planted-cipher controls measure how often each test would have caught a real cip
 <p>The pre-declared re-run P2S scales the budget to at least 7,500 proposals per unit type. It gives oracle power of 50% at 20,000 units for both 1 and 6 tables, 25% at 8,000, and 0–25% for the blind attack:</p>
 {{TABLE_P2S}}
 <p>Without the true segmentation, no blind tokenisation we tried detects anything. That includes word/half-word splits learned from the ciphertext itself. In this setting, verbose homophonic encryption is not testable with solver-versus-surrogate methods, ours or those of earlier work.</p>
+<h3>The real thing: Greshko's own Naibbe ciphertext</h3>
+<p>Greshko published a Naibbe encryption of Pliny, <em>Naturalis Historia</em> XVI: 34,764 tokens, with the aligned plaintext and the tables (<a href="https://github.com/greshko/naibbe-cipher">github.com/greshko/naibbe-cipher</a>, MIT-style licence). We used it as the planted control.</p>
+<ul>
+<li>The oracle segmentation was rebuilt from the published tables: 52,641 units, 396 types, zero misaligned tokens.</li>
+<li>Two disjoint blocks, each against five order-2 surrogates.</li>
+<li>Search budget scaled to the unit count, up to 14M proposals.</li>
+</ul>
+{{TABLE_P3}}
+<p>Oracle segmentation detects the genuine Naibbe cipher at 20,000 units, but not at 8,000. Even then the held-out decryption reaches only S ≈ −2.48, against −1.89 for genuine Latin: a partial solve.</p>
+<p>The blind tokenisations that one can actually apply to the manuscript never detect it. This is the verbose cipher whose statistics most resemble the manuscript's, yet calibrated solver-versus-surrogate tests, ours included, cannot see it without knowing the segmentation.</p>
 <p>A direct 3M-iteration check (<code>results/naibbe_iters.md</code>) fully solved one of two six-table oracle runs. Blind attacks stayed at surrogate level, e.g. −2.77 vs −2.77.</p>
 
 <h2>Result 3: the manuscript itself</h2>
