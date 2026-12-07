@@ -7,6 +7,9 @@ The rule for this log: only verified results are shared, with one post per venue
 |---|---|---|---|
 | 2026-12-07 | Public repo with description, topics, README headline, CITATION.cff, MIT licence | https://github.com/Frostbyrne/voynich-testbench | done |
 | 2026-12-07 | Question issue on prior-work repo (order-3 null power) | https://github.com/lrozanova/voynich-units/issues/1 | open |
+| 2026-12-07 | Correction issue: the "word = letter" control is not Naibbe; real Naibbe output evades blind attacks (P3 evidence) | https://github.com/Tessio22/voynich-statistical-tests/issues/1 | open |
+| 2026-12-07 | FYI to the Naibbe cipher author: his ciphertext used as a planted control (cited per licence); solver nulls do not rule Naibbe out | https://github.com/greshko/naibbe-cipher/issues/1 | open |
+| 2026-12-07 | Software Heritage "save code now" request (anonymous API) | https://archive.softwareheritage.org/ | HTTP 400 (the API appears to need auth now); not retried |
 | 2026-12-07 | GitHub Pages write-up | https://frostbyrne.github.io/voynich-testbench/ | done |
 | 2026-12-07 | Tagged release v1.0.0, then v1.1.0 (adds P3, Greshko's actual Naibbe ciphertext) | https://github.com/Frostbyrne/voynich-testbench/releases | done |
 
