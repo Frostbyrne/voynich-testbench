@@ -3,8 +3,10 @@ usage: python -I src/analyze.py results/raw  -> results/summary.json + results/*
 """
 import sys, os, json, glob, math, statistics as st, collections
 
+JOBKEYS = ('exp', 'stratum', 'tok', 'lm', 'lm_attack', 'hom', 'n_tables', 'seed', 'kind', 'order', 'rep', 'ipu', 'transcr', 'offset', 'train')
+
 def load(rawdir, exp):
-    rows = []
+    rows, seen = [], set()
     for fn in glob.glob(os.path.join(rawdir, exp, '*.jsonl')):
         for l in open(fn):
             d = json.loads(l)
@@ -13,6 +15,9 @@ def load(rawdir, exp):
                 d['S_test'], d['S_train'] = d['test'], d['train']
                 d['train'] = min([500, 1000, 2000, 4000, 8000, 12000, 20000], key=lambda g: abs(g - d['n_train']))
             d['test'] = d['S_test']
+            k = json.dumps({x: d.get(x) for x in JOBKEYS}, sort_keys=True)
+            if k in seen: continue      # dedupe rows produced both locally and on CI
+            seen.add(k)
             if d['test'] is not None and math.isfinite(d['test']): rows.append(d)
     return rows
 
@@ -117,6 +122,21 @@ if __name__ == '__main__':
     if p2s:
         summary['P2S_power'] = power(p2s, lambda d: (d['lm'], d['n_tables'], d['tok'], d['train'], d['seed']),
                                      lambda k: (k[1], k[2], k[3]))
+    f1 = load(raw, 'F1')
+    if f1:
+        C = collections.defaultdict(lambda: collections.defaultdict(list))
+        for d in f1: C[(d['tok'], d['transcr'], d['offset'], d['lm'])][d['kind']].append(d['test'])
+        lines = ['| tok | transcr | offset | LM | real solves | surrogate mean ± sd | z per real solve |', '|---|---|---|---|---|---|---|']
+        F = []
+        for k in sorted(C):
+            r, sv = C[k].get('real', []), C[k].get('markov', [])
+            if not r or len(sv) < 2: continue
+            m, sd = st.mean(sv), st.stdev(sv)
+            zs = [(x - m) / sd for x in r]
+            F.append(dict(tok=k[0], transcr=k[1], offset=k[2], lm=k[3], real=r, null_mean=m, null_sd=sd, z=zs))
+            lines.append(f"| {k[0]} | {k[1]} | {k[2]} | {k[3]} | {', '.join(f'{x:.3f}' for x in r)} | {m:.3f} ± {sd:.3f} | {', '.join(f'{z:+.1f}' for z in zs)} |")
+        summary['F1'] = F
+        open(os.path.join(out, 'F1.md'), 'w').write('# F1: post-hoc robustness of the three E1 Holm survivors\n\n' + '\n'.join(lines) + '\n')
     for e in ('E1', 'E1H'):
         r = load(raw, e)
         if r:
@@ -127,6 +147,7 @@ if __name__ == '__main__':
                 ['stratum', 'tok', 'lm', 'S_real', 'S_null_mean', 'delta', 'z', 'p', 'p_holm', 'ceiling', 'gap_to_ceiling']))
     json.dump(summary, open(os.path.join(out, 'summary.json'), 'w'), indent=1)
     for k, v in summary.items():
+        if k == 'F1': continue
         if k.startswith('P'):
             print(k)
             for g, x in sorted(v.items()): print(' ', g, x)

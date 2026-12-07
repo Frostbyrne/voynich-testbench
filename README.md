@@ -7,18 +7,19 @@ Write-up: https://frostbyrne.github.io/voynich-testbench/
 
 1. **The order of the null decides the answer.**
    - The test compares a substitution solver's held-out score on the real text against Markov surrogates of the cipher stream.
-   - Planted ciphers in five European languages, from simple substitution up to 80 homophones, are detected 70–90% of the time against an order-1 null and 56–100% against order-2.
+   - Planted ciphers in five European languages, from simple substitution up to 80 homophones, at 1,000 or more units are detected 56–94% of the time against an order-1 null and 50–100% against order-2.
    - Against an **order-3** null, detection falls to about 6%, which is chance, even for simple substitution, when the scoring model is an order-4 character LM.
    - Surrogate-null studies must therefore report planted-cipher power at their own null order.
 2. **Naibbe-class verbose ciphers can't be found by blind solver attacks.**
    - This class follows Greshko 2025: each letter becomes a whole word or half of a prefix+suffix pair, with six homophone tables.
    - With six tables, no blind segmentation of planted ciphertext detected anything at any length up to 20,000 units, even with a 3M-iteration search.
-   - When the true segmentation is supplied, the cipher becomes detectable at manuscript scale, but only with a large search budget.
+   - Even when the true segmentation is supplied and the search budget is scaled to the unit count, detection is only about 50% at 20,000 units.
    - So the main obstacle is segmentation, not the homophones.
 3. **The manuscript itself shows no language-specific signal.**
    - Three of the 208 pre-registered primary tests (2 strata × 4 tokenisations × 26 language models) pass Holm correction.
    - All three fail the other pre-registered criteria. They do not replicate across scribal hands, and the "decryptions" are non-linguistic letter loops scoring far below genuine plaintext.
    - The test statistic is overdispersed (sd 1.40), with a negative tail as extreme as the positive one.
+   - Re-solving the identical settings (post-hoc F1) turns the top result (z = +5.9) into z = −1.1, −0.4 and −2.0. One weak residual (Greek, BPE chunks, mean z +1.2) is flagged for others to check.
    - Where power is at least 0.8, glyph- and EVA-level homophonic substitution of Latin, Italian, German, Czech and English Bible-like text is disfavoured.
    - Hebrew, Arabic and vowelless plaintexts (power 0.58–0.75), and verbose ciphers, are **not testable** with this method.
 4. **Line structure is unexplained.**

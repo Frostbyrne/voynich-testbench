@@ -1,0 +1,38 @@
+# Outreach log
+
+The rule for this log: only verified results are shared, with one post per venue and no hype.
+
+## Done (by the agent)
+| date | what | where | status |
+|---|---|---|---|
+| 2026-12-07 | Public repo with description, topics, README headline, CITATION.cff, MIT licence | https://github.com/Frostbyrne/voynich-testbench | done |
+| 2026-12-07 | GitHub Pages write-up | https://frostbyrne.github.io/voynich-testbench/ | done |
+| 2026-12-07 | Tagged release v1.0.0 | https://github.com/Frostbyrne/voynich-testbench/releases | done |
+
+## Drafted (needs a human account; not filed)
+
+### 1. voynich.ninja forum, "Analysis of the text" board
+- **URL:** https://www.voynich.ninja/forum-58.html (posting needs a registered account)
+- **Title:** Calibrated power of solver-vs-surrogate tests (incl. Naibbe-class plants), pre-registered, all code/raw data public
+- **Body:**
+  > I ran a pre-registered, fully reproducible study measuring how much "substitution solver vs surrogate" tests can actually tell us about the VMS. Short version:
+  > 1. Power depends on null order. Planted ciphers are detected 50–100% of the time against order-2 Markov surrogates, but only about 6% against order-3 surrogates with an order-4 LM. That is chance level, even for simple substitution.
+  > 2. Naibbe-class verbose ciphers (6 tables, synthetic tables after Greshko 2025) were never detected by blind segmentations up to 20k units. With oracle segmentation, detection is about 50%.
+  > 3. On ZL v3b (Currier A/B × 4 tokenisations × 26 LMs), 3/208 tests pass Holm. None replicates across hands or re-solves, and the "decryptions" are letter loops. Glyph-level homophonic substitution of Latin, Italian, German, Czech and English is disfavoured where power ≥ 0.8. Hebrew, Arabic and vowelless plaintexts are underpowered.
+  > 4. No generator I implemented reproduces the line-position effects on held-out folios. That covers self-citation, table-and-grille, Naibbe-class and Markov.
+  >
+  > Write-up: https://frostbyrne.github.io/voynich-testbench/ · Code and raw JSONL: https://github.com/Frostbyrne/voynich-testbench
+  >
+  > Criticism welcome, especially of my self-citation and Naibbe re-implementations. The signature benchmark (src/e3_*.py) accepts any generator that outputs lines of EVA words.
+
+### 2. Courtesy note to the authors of arXiv:2608.17096 (lrozanova/voynich-units)
+- **URL:** https://github.com/lrozanova/voynich-units/issues (an issue is appropriate only as a question, not a bug report)
+- **Title:** Question: power of the order-3 Markov null at your LM order?
+- **Body:**
+  > Thanks for releasing your code. In an independent pre-registered study (https://github.com/Frostbyrne/voynich-testbench), I found that the real-vs-surrogate statistic loses almost all power once the surrogate preserves (LM order − 1)-grams. With an order-4 character LM, planted ciphers were detected about 6% of the time against an order-3 surrogate, against 50–100% for order 2. Your setup differs (BPE classes, trigram LMs, near-bijective mapping), so this may not carry over. I'd be curious whether your planted-cipher differentials hold up when the surrogate order is matched to the LM order. Data and code are in the repo above.
+- **Status:** not filed. It is a methodological question, not a confirmed bug in their code, so it is left for a human to decide.
+
+### 3. Voynich Conference 2026 (Univ. of Malta, 9 Dec 2026)
+- **URL:** https://www.um.edu.mt/events/voynich2026/
+- **Action:** the submission deadline has passed. Suggest e-mailing organisers the write-up link for the discussion session or proceedings follow-up.
+- **Status:** not sent (needs a human e-mail).

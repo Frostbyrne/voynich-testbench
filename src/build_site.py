@@ -88,6 +88,27 @@ def fig_p2():
             rows.append(r)
     return table(['tables', 'attack', '2,000 units', '8,000 units', '20,000 units'], rows)
 
+def fig_p2s():
+    P = S.get('P2S_power', {}); rows = []
+    for nt in (1, 6):
+        for tok, lab in (('oracle', 'oracle segmentation'), ('wh150p150', 'blind: top-150 + 150 prefixes')):
+            r = [str(nt), lab]
+            for n in (8000, 20000):
+                v = P.get(json.dumps([nt, tok, n]))
+                r.append(f"{v['power']:.0%} (Δ {v['delta_median']:+.2f})" if v else '–')
+            rows.append(r)
+    return table(['tables', 'attack', '8,000 units', '20,000 units'], rows)
+
+def fig_f1():
+    import statistics as st_
+    g = {}
+    for f in S.get('F1', []):
+        tgt = (f['tok'], f['lm']) in (('wh200', 'hun'), ('bpe40', 'grc'), ('glyph', 'hun'))
+        k = (f['tok'], f['lm'] if tgt else 'controls (lat, ita, deu)')
+        g.setdefault(k, []).extend(f['z'])
+    rows = [[k[0], k[1], str(len(v)), f'{st_.mean(v):+.2f}', f'{min(v):+.1f} … {max(v):+.1f}'] for k, v in sorted(g.items())]
+    return table(['tokenisation', 'LM', 'solves', 'mean z', 'range'], rows)
+
 def e1_section(key):
     T = [t for t in S.get(key, []) if t['null'] == 'markov2']
     if not T:
@@ -124,6 +145,8 @@ page = (TEMPLATE
         .replace('{{FIG_POWER}}', fig_power('P1_power_by_hom_len', 'Power vs length, order-2 null'))
         .replace('{{TABLE_NULLORDER}}', fig_nullorder())
         .replace('{{TABLE_P2}}', fig_p2())
+        .replace('{{TABLE_P2S}}', fig_p2s())
+        .replace('{{TABLE_F1}}', fig_f1())
         .replace('{{E1}}', e1_section('E1'))
         .replace('{{E1H}}', e1_section('E1H'))
         .replace('{{E3}}', e3_section()))
