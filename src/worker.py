@@ -81,12 +81,24 @@ if __name__ == '__main__':
     if len(sys.argv) > 6: ITERS = int(sys.argv[6])
     if len(sys.argv) > 7: RESTARTS = int(sys.argv[7])
     alljobs = [j for e in exp.split('+') for j in J.EXPS[e]()]
-    mine = [j for i, j in enumerate(alljobs) if i % nsh == shard]
-    # group by real-text key so the per-process cache is effective
+    # resume: skip jobs already present in any results/raw/<EXP>/*.jsonl (committed or local)
+    import glob
+    def jkey(d): return json.dumps({k: d[k] for k in alljobs_keys(d)}, sort_keys=True)
+    def alljobs_keys(d):
+        return [k for k in ('exp', 'stratum', 'tok', 'lm', 'lm_attack', 'hom', 'n_tables', 'seed', 'kind', 'order', 'rep') if k in d] + \
+               (['train'] if isinstance(d.get('train'), int) else [])
     done = set()
-    if os.path.exists(outf):
-        for l in open(outf):
-            d = json.loads(l); d = {k: d[k] for k in alljobs[0] if k in d}
+    for e in exp.split('+'):
+        for fn in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results', 'raw', e, '*.jsonl')):
+            for l in open(fn):
+                try:
+                    d = json.loads(l)
+                except Exception:
+                    continue
+                if 'error' not in d: done.add(jkey(d))
+    todo = [j for j in alljobs if jkey(j) not in done]
+    mine = [j for i, j in enumerate(todo) if i % nsh == shard]
+    print(f'{len(alljobs)} jobs, {len(done)} done, {len(todo)} todo', flush=True)
     print(f'{exp} shard {shard}/{nsh}: {len(mine)} jobs', flush=True)
     with Pool(procs) as pool, open(outf, 'a') as f:
         for i, r in enumerate(pool.imap_unordered(run_job, mine, chunksize=4)):
