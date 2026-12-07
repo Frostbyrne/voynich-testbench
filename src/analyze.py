@@ -32,18 +32,18 @@ def cells(rows, keyf):
     return C
 
 # ------------------------------------------------------------------ P1 / P2 power
-def power(rows, keyf, groupf):
+def power(rows, keyf, groupf, order=2):
     C = cells(rows, keyf)
     # null distribution of Delta for surrogate-vs-surrogate (leave one out), pooled per group
     null = collections.defaultdict(list)
     for k, c in C.items():
-        s = c.get(('markov', 2, None), [])
+        s = c.get(('markov', order, None), [])
         for i in range(len(s)):
             others = s[:i] + s[i + 1:]
             if others: null[groupf(k)].append(s[i] - st.mean(others))
     out = collections.defaultdict(lambda: dict(n=0, det=0, deltas=[], wrong=[]))
     for k, c in C.items():
-        real = c.get(('real', 0, None)); s = c.get(('markov', 2, None), [])
+        real = c.get(('real', 0, None)); s = c.get(('markov', order, None), [])
         if not real or len(s) < 3: continue
         nl = sorted(null[groupf(k)]); q95 = nl[int(0.95 * (len(nl) - 1))] if nl else 0
         delta = real[0] - st.mean(s)
@@ -98,6 +98,9 @@ if __name__ == '__main__':
                                                lambda k: (k[1], k[2]))
         summary['P1_power_by_lm_hom_len'] = power(p1, lambda d: (d['lm'], str(d['hom']), d['train'], d['seed']),
                                                   lambda k: (k[0], k[1], k[2]))
+        for k in (1, 3):
+            summary[f'P1_power_by_hom_len_null{k}'] = power(p1, lambda d: (d['lm'], str(d['hom']), d['train'], d['seed']),
+                                                            lambda k_: (k_[1], k_[2]), order=k)
     p2 = load(raw, 'P2')
     if p2:
         summary['P2_power'] = power(p2, lambda d: (d['lm'], d['n_tables'], d['tok'], d['train'], d['seed']),
