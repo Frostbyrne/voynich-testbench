@@ -15,8 +15,9 @@ def jseed(job):
     h = hashlib.sha256(json.dumps(job, sort_keys=True).encode()).hexdigest()
     return int(h[:8], 16)
 
-def stratum_lines(st):
-    if st in ('A', 'B'): return U.load_lines(lang=st)
+def stratum_lines(st, transcr='zl'):
+    path = os.path.join(U.DATA, 'it_lines.jsonl') if transcr == 'it' else None
+    if st in ('A', 'B'): return U.load_lines(path, lang=st)
     if st.startswith('H'): return U.load_lines(hand=st[1:])
     raise ValueError(st)
 
@@ -25,11 +26,16 @@ def real_words(job):
     text of this job: a Voynich stratum (E1) or planted ciphertext (P1/P2)."""
     # NB: planted streams depend on train/test length (plaintext window size), so they are in the key
     key = (job['exp'], job.get('stratum'), job.get('tok'), job['lm'], job.get('hom'),
-           job.get('n_tables'), job.get('seed'), job['train'], job['test'])
+           job.get('n_tables'), job.get('seed'), job['train'], job['test'], job.get('transcr'), job.get('offset'))
     if key in _cache: return _cache[key]
-    if job['exp'] in ('E1', 'E1H'):
-        L = stratum_lines(job['stratum'])
+    if job['exp'] in ('E1', 'E1H', 'F1'):
+        L = stratum_lines(job['stratum'], job.get('transcr', 'zl'))
         ws = U.tokenise_lines(L, job['tok'], U.fit_model(L, job['tok']))
+        off = job.get('offset', 0)
+        if off:   # start the train/test block `off` units into the stream
+            c, i = 0, 0
+            while i < len(ws) and c < off: c += len(ws[i]); i += 1
+            ws = ws[i:]
     elif job['exp'] == 'P1':
         plain = open(os.path.join(U.DATA, 'lm', job['lm'] + '.heldout.txt')).read()
         # take a random contiguous window of the held-out plaintext
@@ -92,7 +98,7 @@ if __name__ == '__main__':
     import glob
     def jkey(d): return json.dumps({k: d[k] for k in alljobs_keys(d)}, sort_keys=True)
     def alljobs_keys(d):
-        return [k for k in ('exp', 'stratum', 'tok', 'lm', 'lm_attack', 'hom', 'n_tables', 'seed', 'kind', 'order', 'rep', 'ipu') if k in d] + \
+        return [k for k in ('exp', 'stratum', 'tok', 'lm', 'lm_attack', 'hom', 'n_tables', 'seed', 'kind', 'order', 'rep', 'ipu', 'transcr', 'offset') if k in d] + \
                (['train'] if isinstance(d.get('train'), int) else [])
     done = set()
     for e in exp.split('+'):

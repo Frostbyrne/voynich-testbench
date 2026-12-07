@@ -81,6 +81,14 @@ def e1(rows, strat_key='stratum'):
                               S_null_mean=st.mean(v), delta=delta, z=z, p=norm_sf(z), n_null=len(v)))
     prim = [t for t in tests if t['null'] == 'markov2']
     for t, a in zip(prim, holm([t['p'] for t in prim])): t['p_holm'] = a
+    # post-hoc diagnostic: distance of the held-out decryption from genuine plaintext of that language
+    cf = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results', 'lm_ceilings.json')
+    if os.path.exists(cf):
+        C = json.load(open(cf))
+        for t in tests:
+            if t['lm'] in C:
+                t['ceiling'] = C[t['lm']]['mean']; t['ceiling_p05'] = C[t['lm']]['p05']
+                t['gap_to_ceiling'] = t['S_real'] - C[t['lm']]['mean']
     return tests
 
 def md_table(rows, cols):
@@ -116,7 +124,7 @@ if __name__ == '__main__':
             summary[e] = t
             prim = sorted([x for x in t if x['null'] == 'markov2'], key=lambda x: -x['z'])
             open(os.path.join(out, f'{e}_top.md'), 'w').write(md_table(prim[:40],
-                ['stratum', 'tok', 'lm', 'S_real', 'S_null_mean', 'delta', 'z', 'p', 'p_holm']))
+                ['stratum', 'tok', 'lm', 'S_real', 'S_null_mean', 'delta', 'z', 'p', 'p_holm', 'ceiling', 'gap_to_ceiling']))
     json.dump(summary, open(os.path.join(out, 'summary.json'), 'w'), indent=1)
     for k, v in summary.items():
         if k.startswith('P'):

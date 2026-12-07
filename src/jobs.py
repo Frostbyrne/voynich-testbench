@@ -90,7 +90,26 @@ def p2s():
                             jobs.append(dict(base, kind='markov', order=2, rep=r))
     return jobs
 
-EXPS = {'P2S': p2s, 'E1': e1, 'E1H': e1h, 'P1': p1, 'P2': p2}
+def f1():
+    """Post-hoc follow-up (NOT pre-registered) of the three E1 cells that survived Holm:
+    B/wh200/hun, B/bpe40/grc, B/glyph/hun.  Robustness to (i) solver seed (5 real solves),
+    (ii) block position (offsets 0, 6000, 12000 units into the stratum stream),
+    (iii) transcription (ZL vs Takahashi IT).  Controls: the same cells with 3 other LMs."""
+    jobs = []
+    cells = [('wh200', 'hun'), ('bpe40', 'grc'), ('glyph', 'hun')]
+    ctrl = ['lat', 'ita', 'deu']
+    for tok, lm0 in cells:
+        for lm in [lm0] + ctrl:
+            for tr in ('zl', 'it'):
+                for off in (0, 6000, 12000):
+                    base = dict(exp='F1', stratum='B', tok=tok, lm=lm, train=TRAIN, test=TEST, transcr=tr, offset=off)
+                    for r in range(3 if lm == lm0 else 1):
+                        jobs.append(dict(base, kind='real', rep=r))
+                    for r in range(5):
+                        jobs.append(dict(base, kind='markov', order=2, rep=r))
+    return jobs
+
+EXPS = {'F1': f1, 'P2S': p2s, 'E1': e1, 'E1H': e1h, 'P1': p1, 'P2': p2}
 
 if __name__ == '__main__':
     for e in sys.argv[1:]:
