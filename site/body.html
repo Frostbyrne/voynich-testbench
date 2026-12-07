@@ -1,0 +1,153 @@
+<p class="small">Voynich manuscript (Beinecke MS 408) · pre-registered · fully reproducible · <a href="https://github.com/Frostbyrne/voynich-testbench">code &amp; raw results</a></p>
+<h1>How much can a cipher solver actually tell us about the Voynich manuscript?</h1>
+<p class="lede">This is a calibrated, pre-registered test of three hypothesis families against the ZL transliteration:
+<ul class="lede">
+<li>substitution ciphers, including abjad (vowelless) mappings;</li>
+<li>verbose ciphers of the Naibbe class;</li>
+<li>table-and-grille and self-citation generation.</li>
+</ul>
+Planted-cipher controls measure how often each test would have caught a real cipher of each kind. That makes it explicit which negative results mean something and which mean nothing.</p>
+
+<div class="box">
+<strong>Headline results</strong>
+<ol>
+<li><strong>The order of the null decides the answer.</strong>
+  <ul>
+  <li>Held-out substitution-solver scores were compared against surrogate texts that preserve the cipher's own n-gram statistics.</li>
+  <li>Planted Latin, Italian, German, Czech and English ciphers (simple substitution up to 80 homophones) are detected 70–90% of the time against an order-1 Markov null, and 56–100% against order-2.</li>
+  <li>Against an <em>order-3</em> null the detection rate falls to about 6%, which is chance, even for simple substitution.</li>
+  <li>A null that preserves (LM order − 1)-grams leaves an n-gram solver nothing to detect. Published "real vs Markov surrogate" nulls need power checks at their own null order.</li>
+  </ul></li>
+<li><strong>Naibbe-class verbose ciphers are essentially invisible to this kind of attack.</strong>
+  <ul>
+  <li>This class follows Greshko (2025): plaintext letters become whole words or prefix+suffix pairs, with six homophone tables.</li>
+  <li>With six tables, blind segmentations of the planted ciphertext gave no detections above chance at any length up to 20,000 cipher units.</li>
+  <li>An attacker given the <em>true</em> segmentation reached only 50% power at 20,000 units. That is comparable in size to all of Currier B.</li>
+  <li>A null result on the real manuscript therefore cannot rule this class out, whoever reports it.</li>
+  </ul></li>
+<li><strong>The real manuscript:</strong> {{E1_SENTENCE}}</li>
+<li><strong>Line structure.</strong>
+  <ul>
+  <li>No generator we implemented reproduces the manuscript's line-position effects on held-out folios: self-citation, table-and-grille, Naibbe-class cipher, character Markov chains, or natural-language plaintexts.</li>
+  <li>The effects are glyph choice at the start and end of lines, longer first words, and p/f gallows in paragraph-first lines.</li>
+  <li>For the line-initial glyph distribution, failures run at z = +50 to +150. Bootstrapped real text reproduces it (|z| &lt; 1).</li>
+  <li>Any proposed mechanism has to treat the line as a unit.</li>
+  </ul></li>
+</ol>
+</div>
+
+<h2>Why another Voynich statistics study?</h2>
+<p>Two 2026 preprints already ran substitution solvers with controls and found nothing:</p>
+<ul>
+<li>Rozanova &amp; Temerev, <a href="https://arxiv.org/abs/2608.17096">arXiv:2608.17096</a>, using an order-3 glyph Markov null;</li>
+<li>Zhang &amp; Sheng, <a href="https://arxiv.org/abs/2610.34499">arXiv:2610.34499</a>, using shuffle and copying-model nulls.</li>
+</ul>
+<p>A null result means little until you know how often the same pipeline catches a real cipher of the hypothesised kind, at the manuscript's length and under the same null. Three questions were still open:</p>
+<ul>
+<li>How does power depend on ciphertext length?</li>
+<li>How does it depend on the order of the surrogate null?</li>
+<li>Can solvers detect verbose ciphers of the Naibbe class (Greshko 2025, <em>Cryptologia</em>) at all?</li>
+</ul>
+<p>This project answers those questions with planted ciphers, then applies the calibrated pipeline to the manuscript.</p>
+
+<h2>Data</h2>
+<p>We used the ZL transliteration v3b (Zandbergen &amp; Landini, 13 May 2025, CC0), parsed into a clean machine-readable corpus: <a href="https://github.com/Frostbyrne/voynich-testbench/blob/master/data/zl_lines.jsonl"><code>data/zl_lines.jsonl</code></a>, one record per line with Currier language, Davis hand, quire and illustration type.</p>
+<p>The analysis uses paragraph text only:</p>
+<ul>
+<li>Currier A: 11,231 words;</li>
+<li>Currier B: 23,078 words;</li>
+<li>hands 1–3: 10.5k–11.7k words each.</li>
+</ul>
+<p>Plaintext models come from public-domain Bibles in 14 languages, plus vowelless variants of the 12 non-Semitic ones. The models never saw the held-out plaintext used for planted ciphers.</p>
+
+<h2>Method</h2>
+<p><strong>Solver.</strong> <code>src/hsolve.c</code> is a simulated-annealing solver for many-to-one (homophonic) substitution with a greedy polish:</p>
+<ul>
+<li>Cipher units are mapped to plaintext letters.</li>
+<li>The fit is scored by an order-4 character language model, plus a letter-frequency (KL) term that prevents degenerate keys.</li>
+<li>The key is fitted on 4,000 cipher units, then applied <em>unchanged</em> to the next 2,000 units.</li>
+<li>The statistic is the held-out mean log-probability per character.</li>
+</ul>
+<p><strong>Tokenisations (cipher classes):</strong></p>
+<ul>
+<li>raw EVA characters;</li>
+<li>glyphs (ch, sh, benched gallows and i-runs merged);</li>
+<li>40-merge BPE chunks (verbose units);</li>
+<li>"top-200 word types whole, other words split into prefix + suffix" (a Naibbe-class attack).</li>
+</ul>
+<p><strong>Nulls.</strong> Each null text gets the same tokenisation and is solved in exactly the same way:</p>
+<ul>
+<li>Markov chains of order 1, 2 or 3 over the unit stream, with word boundaries kept as a symbol;</li>
+<li>a unit shuffle.</li>
+</ul>
+<p><strong>Pre-registration.</strong> Decision rules, multiple-testing correction (Holm over all primary tests) and power requirements were <a href="https://github.com/Frostbyrne/voynich-testbench/blob/master/PREREGISTRATION.md">committed before</a> any real-manuscript sweep. The two logged amendments were both made before real-manuscript results existed.</p>
+
+<h2>Result 1: power, and why null order matters</h2>
+<p>We planted homophonic ciphers of held-out Latin, Italian, German, Czech, English, Hebrew, Arabic and vowelless-Latin text, with between "simple" (one symbol per letter) and 80 symbols, at 500–8,000 training units.</p>
+<p>A cipher counts as detected when its held-out score beats all five order-2 surrogates <em>and</em> the margin exceeds the 95th percentile of surrogate-versus-surrogate margins.</p>
+{{FIG_POWER}}
+<p class="small">Dashed line: the 0.8 power the pre-registration requires before a negative result counts as informative. Pooled over 8 languages × 2 seeds. Hebrew, Arabic and vowelless Latin pull the average down. Pooled over lengths of 2,000 units or more and up to 40 homophones, power is 0.83–1.0 for Latin, Italian, German, Czech and English and 0.58–0.75 for Hebrew, Arabic and vowelless Latin.</p>
+<p>Power for the same planted ciphers against each null order:</p>
+{{TABLE_NULLORDER}}
+<p>Why does the order-3 null fail? An order-3 surrogate of a substitution cipher is itself a substitution of a text that preserves the plaintext's 4-grams. An order-4 character model therefore scores it almost exactly like the real thing, and the gap between real and surrogate shrinks to the small amount of structure the model cannot see.</p>
+
+<h2>Result 2: Naibbe-class verbose ciphers</h2>
+<p>We implemented a Naibbe-class generator. Plaintext is re-chunked into single letters (47%) and letter pairs (53%). A single letter becomes a whole word type; a pair becomes prefix + suffix. One of 1, 2 or 6 tables is chosen per chunk, in Greshko's 5:2:2:2:1:1 ratio. All table entries come from Voynich word types, word-initial strings and word-final strings.</p>
+<p>The generator is unambiguous, so the plaintext is recoverable in principle. Our tables are synthetic. They are not Greshko's published tables.</p>
+{{TABLE_P2}}
+<p>With the true segmentation and one table, the cipher is a 69-unit homophonic substitution, and it is caught reliably at 20,000 units. Six tables (about 400 units) defeat the solver at every length tested.</p>
+<p>Without the true segmentation, no blind tokenisation we tried detects anything. That includes word/half-word splits learned from the ciphertext itself. In this setting, verbose homophonic encryption is not testable with solver-versus-surrogate methods, ours or those of earlier work.</p>
+<p>A 3M-iteration check of the six-table oracle case is reported in the repository (<code>results/naibbe_iters.md</code>).</p>
+
+<h2>Result 3: the manuscript itself</h2>
+<h3>Primary (Currier A and B; 4 tokenisations × 26 language models)</h3>
+{{E1}}
+<h3>Secondary (Davis hands 1–3; glyph and word/half tokenisations)</h3>
+{{E1H}}
+
+<h2>Result 4: generation hypotheses against 17 held-out signatures</h2>
+<p><strong>Setup.</strong> Generators were fitted on odd folios and scored on even folios: 30 replicates each, Holm correction within each generator. Their parameters were fitted on word-level and character-level signatures only. Line-position, edge-coupling and long-range signatures were never used in fitting.</p>
+{{E3}}
+<p><strong>Reproduced:</strong></p>
+<ul>
+<li>Self-citation and table-and-grille match word length.</li>
+<li>Naibbe-class text matches the Zipf slope and h2.</li>
+<li>The character Markov chain matches h1, h2 and word mutual information.</li>
+</ul>
+<p><strong>Not reproduced by anything:</strong> the line. Line-initial words have a strongly different first-glyph distribution in the manuscript: KL 0.60 bits in A and 1.03 in B, against about 0.02 for every generator. Line-final words, first-word length and paragraph-initial p/f gallows show the same failure.</p>
+<p><strong>Caveat:</strong> these are our reimplementations, with simple rules and small grids. A failure here refutes this implementation, not every variant of the idea. Timm &amp; Schinner, for instance, describe line-sensitive behaviour that our version does not model. The benchmark is published so that authors can plug in their own generators.</p>
+
+<h2>What this does and does not establish</h2>
+<ul>
+<li><strong>Established:</strong> calibrated power of solver-versus-surrogate tests as a function of length, homophone count, language and null order; and the near-zero power against Naibbe-class verbose ciphers, even with oracle segmentation.</li>
+<li><strong>Disfavoured, where power is at least 0.8:</strong> glyph-level or chunk-level homophonic substitution, with up to about 40 homophones, of Latin, Italian, German, Czech or English Bible-like text. See the E1 table for which cells meet the power bar.</li>
+<li><strong>Not testable here:</strong> Hebrew, Arabic and vowelless plaintexts (power 0.58–0.75); verbose and Naibbe-class ciphers; transposition; nulls and plaintext abbreviation; keys that change along the text.</li>
+<li><strong>Not claimed:</strong> any decipherment. Every number on this page is a test result, and the negative ones are reported as such.</li>
+</ul>
+
+<h2>Bugs found and fixed during the project</h2>
+<p>All are logged in the commit history and in <code>PREREGISTRATION.md</code>.</p>
+<ol>
+<li><strong>Degenerate keys.</strong> The first solver collapsed to low-entropy keys that the language model rated highly, for example for vowelless Latin. A letter-frequency KL term fixed this (Amendment 2).</li>
+<li><strong>Stream cache.</strong> A per-process cache of planted ciphertext was keyed without its length. Longer jobs reused shorter streams, which inflated the long-length deltas. Those results are archived and marked invalid, and everything was rerun.</li>
+<li><strong>Ambiguous Naibbe tables.</strong> Our first Naibbe-class generator reused affixes across tables, which made it undecipherable even in principle. It was rewritten with distinct tables and checked: oracle unit → letter alignment has zero ambiguity.</li>
+</ol>
+
+<h2>Reproduce</h2>
+<pre><code>git clone https://github.com/Frostbyrne/voynich-testbench && cd voynich-testbench
+scripts/build_data.sh                      # parse ZL, fetch Bible corpora, build LMs, compile solver
+python3 -I src/worker.py P1 0 1 4 out.jsonl   # any experiment: E1, E1H, P1, P2 (shardable)
+python3 -I src/analyze.py results/raw results
+python3 -I src/e3_signatures.py --reps 30</code></pre>
+
+<h2>References</h2>
+<ul class="small">
+<li>Greshko, M. A. (2025). "The Naibbe cipher: a substitution cipher that encrypts Latin and Italian as Voynich Manuscript-like ciphertext." <em>Cryptologia</em>. doi:10.1080/01611194.2025.2566408</li>
+<li>Rozanova, L. &amp; Temerev, A. (2026). "A Glyph Is Not a Letter, a Token Is Not a Word, a Space Is Not a Space." arXiv:2608.17096</li>
+<li>Zhang, X. &amp; Sheng, V. S. (2026). "Can Statistics Tell Whether an Undeciphered Text Is Language?" arXiv:2610.34499</li>
+<li>Timm, T. &amp; Schinner, A. (2020). "A possible generating algorithm of the Voynich manuscript." <em>Cryptologia</em> 44(1).</li>
+<li>Rugg, G. (2004). "An elegant hoax? A possible solution to the Voynich manuscript." <em>Cryptologia</em> 28(1).</li>
+<li>Bowern, C. &amp; Lindemann, L. (2021). "The linguistics of the Voynich Manuscript." <em>Annual Review of Linguistics</em> 7.</li>
+<li>Davis, L. F. (2020). "How many glyphs and how many scribes?" <em>Manuscript Studies</em> 5(1).</li>
+<li>Zandbergen, R. &amp; Landini, G. ZL transliteration v3b, <a href="https://www.voynich.nu/">voynich.nu</a>.</li>
+</ul>

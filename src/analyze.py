@@ -105,6 +105,10 @@ if __name__ == '__main__':
     if p2:
         summary['P2_power'] = power(p2, lambda d: (d['lm'], d['n_tables'], d['tok'], d['train'], d['seed']),
                                     lambda k: (k[1], k[2], k[3]))
+    p2s = load(raw, 'P2S')
+    if p2s:
+        summary['P2S_power'] = power(p2s, lambda d: (d['lm'], d['n_tables'], d['tok'], d['train'], d['seed']),
+                                     lambda k: (k[1], k[2], k[3]))
     for e in ('E1', 'E1H'):
         r = load(raw, e)
         if r:

@@ -61,3 +61,10 @@ Fixes:
 - **Iterations:** raised to 600,000.
 - **Null-order sensitivity:** P1 now also includes order-1 and order-3 Markov nulls (3 replicates each).
 - **E1H:** restricted to hands 1–3. Hands 4 and 5 have only 540 and 873 clean paragraph words, too few for a 4,000 + 2,000-unit block.
+
+## Amendment 3 (power experiments only; no effect on E1 decision rules)
+A 3M-iteration check showed that the 6-table Naibbe-class cipher with **oracle** segmentation is detectable at 20,000 units. At 600k iterations it is mostly missed, so that case is limited by search budget. Blind attacks stay undetected at 3M iterations.
+
+New experiment P2S re-measures Naibbe-class power with the search budget scaled to the number of unit types: iterations = max(600,000, 7,500 × unit types in TRAIN). It covers oracle segmentation and the wh150p150 blind attack, 1 and 6 tables, 8,000 and 20,000 units, and 5 order-2 surrogates per cell.
+
+E1 used a fixed 600k iterations. Its multi-unit tokenisations (bpe40, wh200) may therefore be under-searched, and they are reported with that caveat.

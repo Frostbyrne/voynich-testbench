@@ -40,7 +40,7 @@ def real_words(job):
         alpha = len(set(p) - {' '})
         nu = alpha if job['hom'] == 'simple' else int(job['hom'])
         ws, _ = U.homophonic_plant(p, nu, 1000 + job['seed'])
-    elif job['exp'] == 'P2':
+    elif job['exp'] in ('P2', 'P2S'):
         plain = open(os.path.join(U.DATA, 'lm', job['lm'] + '.heldout.txt')).read()
         need = (job['train'] + job['test']) * 3
         start = plain.find(' ', (job['seed'] * 104729) % max(1, len(plain) - need)) + 1
@@ -72,8 +72,11 @@ def run_job(job):
         if ntr < job['train'] or nte < 0.98 * job['test']:
             raise RuntimeError(f'stream too short: train {ntr}/{job["train"]} test {nte}/{job["test"]}')
         lm = job.get('lm_attack', job['lm'])
-        r = solve(tr, te, lm, RESTARTS, ITERS, s % 100000)
-        out = dict(job, S_train=r['train'], S_test=r['test'],
+        iters = ITERS
+        if job.get('ipu'):   # scale search budget with number of distinct units
+            iters = max(ITERS, job['ipu'] * len(set(u for w in tr for u in w)))
+        r = solve(tr, te, lm, RESTARTS, iters, s % 100000)
+        out = dict(job, S_train=r['train'], S_test=r['test'], iters=iters,
                    **{k: r[k] for k in ('units', 'test_unseen', 'n_train', 'n_test', 'restarts')})
     except Exception as e:
         out = dict(job, error=repr(e))
@@ -89,7 +92,7 @@ if __name__ == '__main__':
     import glob
     def jkey(d): return json.dumps({k: d[k] for k in alljobs_keys(d)}, sort_keys=True)
     def alljobs_keys(d):
-        return [k for k in ('exp', 'stratum', 'tok', 'lm', 'lm_attack', 'hom', 'n_tables', 'seed', 'kind', 'order', 'rep') if k in d] + \
+        return [k for k in ('exp', 'stratum', 'tok', 'lm', 'lm_attack', 'hom', 'n_tables', 'seed', 'kind', 'order', 'rep', 'ipu') if k in d] + \
                (['train'] if isinstance(d.get('train'), int) else [])
     done = set()
     for e in exp.split('+'):

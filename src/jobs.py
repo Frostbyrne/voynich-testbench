@@ -75,7 +75,22 @@ def p2():
                             jobs.append(dict(base, kind='markov', order=2, rep=r))
     return jobs
 
-EXPS = {'E1': e1, 'E1H': e1h, 'P1': p1, 'P2': p2}
+def p2s():
+    """Amendment 3: Naibbe-class power with iterations scaled to unit count
+    (>= 7500 proposals per unit type), oracle vs best blind attack."""
+    jobs = []
+    for lm in ['lat', 'ita']:
+        for nt in [1, 6]:
+            for tok in ['oracle', 'wh150p150']:
+                for n in [8000, 20000]:
+                    for seed in range(2):
+                        base = dict(exp='P2S', lm=lm, n_tables=nt, tok=tok, train=n, test=4000, seed=seed, ipu=7500)
+                        jobs.append(dict(base, kind='real', rep=0))
+                        for r in range(5):
+                            jobs.append(dict(base, kind='markov', order=2, rep=r))
+    return jobs
+
+EXPS = {'P2S': p2s, 'E1': e1, 'E1H': e1h, 'P1': p1, 'P2': p2}
 
 if __name__ == '__main__':
     for e in sys.argv[1:]:
