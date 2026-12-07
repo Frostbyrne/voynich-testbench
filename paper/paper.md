@@ -9,6 +9,7 @@ date: "7 December 2026 — preprint, v1.1"
 Recent studies test cipher hypotheses for the Voynich manuscript (Beinecke MS 408) by comparing a substitution solver's fit on the real text with its fit on surrogate texts, and they report null results. We ask how much such nulls are worth.
 
 **Design.** We run a pre-registered, fully reproducible pipeline on the ZL v3b transliteration:
+
 - a homophonic solver whose key is fitted on one block and scored on a held-out block;
 - Markov surrogate nulls of order 1–3;
 - 26 plaintext language models;
@@ -30,6 +31,7 @@ Recent studies test cipher hypotheses for the Voynich manuscript (Beinecke MS 40
 # 1. Introduction
 
 The manuscript's text has defeated a century of decipherment attempts. In 2025–2026 three things happened:
+
 - Greshko (2025) showed that a verbose homophonic cipher, the Naibbe cipher, produces text with Voynich-like statistics from Latin or Italian.
 - Two preprints ran substitution solvers with controls and reported nulls: Rozanova & Temerev (2026), using an order-3 glyph surrogate, and Zhang & Sheng (2026).
 
@@ -38,27 +40,32 @@ A null result is informative only relative to the test's power against the hypot
 # 2. Data and methods
 
 **Corpus.**
+
 - ZL v3b (Zandbergen & Landini, 2025; CC0), parsed into a machine-readable corpus with Currier language, Davis (2020) hand, quire and illustration type for every line.
 - Paragraph text only: Currier A has 11,231 clean words and Currier B 23,078; hands 1–3 have 10.5k–11.7k each.
 - Plaintext models: order-4 character models, interpolated absolute discounting, spaces removed. They are trained on 80% of public-domain Bibles in 14 languages, plus vowelless variants. The remaining 20% supplies planted plaintext.
 
 **Solver.**
+
 - Simulated annealing over a many-to-one key (cipher unit → letter), followed by a greedy polish.
 - The objective is LM log-likelihood minus *n*·KL(plaintext letter frequencies ‖ language unigram distribution). The KL term prevents degenerate low-entropy keys.
 - The key is fitted on 4,000 units and applied unchanged to the next 2,000.
 - The statistic *S* is held-out mean log *P* per character.
 
 **Cipher classes (tokenisations).**
+
 - `eva`: raw EVA characters.
 - `glyph`: ch, sh, benched gallows and i-runs merged.
 - `bpe40`: 40 BPE merges, giving multi-glyph verbose units.
 - `wh200`: the 200 most frequent word types kept whole, other words split at a learned prefix boundary (a Naibbe-class attack).
 
 **Nulls.** Every null is tokenised and solved exactly like the real text:
+
 - Markov chains of order 1, 2 or 3 over the unit stream, with word boundary as a symbol;
 - a unit shuffle.
 
 **Power experiments.**
+
 - **P1:** planted homophonic ciphers of held-out text; 8 languages; simple, 40 or 80 homophones; 500–8,000 units; nulls of order 1–3.
 - **P2 and P2S:** Naibbe-class ciphers with synthetic tables (1, 2 or 6 tables), under oracle and blind segmentation.
 - **P3:** Greshko's published Naibbe ciphertext. The oracle segmentation is rebuilt from his tables, with 0 misaligned tokens.
@@ -76,6 +83,7 @@ A null result is informative only relative to the test's power against the hypot
 | 80 homophones | 4,000 | 81% | 69% | 6% |
 
 These rates are pooled over 8 languages. At 2,000 units or more with up to 40 homophones, power against the order-2 null is:
+
 - 0.83–1.0 for Latin, Italian, German, Czech and English;
 - 0.58–0.75 for Hebrew, Arabic and vowelless Latin.
 
@@ -93,6 +101,7 @@ The mechanism: an order-*k* surrogate of a substitution cipher is itself a subst
 Even when detected, the oracle decryption reaches only *S* ≈ −2.48, against −1.89 for genuine Latin. Synthetic Naibbe-class tables behave the same way.
 
 **The manuscript (E1, E1H, F1).**
+
 - Three of the 208 primary tests pass Holm: Currier B with Hungarian under word/half tokenisation (z = 5.9), Greek under BPE (4.3), and Hungarian under glyphs (3.5).
 - **No replication.** None replicates in the Currier-B scribal hands: Hungarian gives z from −0.3 to −7.3.
 - **Re-solving.** Re-solving the identical setting with fresh solver seeds gives z = −1.1, −0.4 and −2.0 for the top cell.
@@ -101,6 +110,7 @@ Even when detected, the oracle decryption reaches only *S* ≈ −2.48, against 
 - **Residual.** One weak residual remains: Greek with BPE chunks, mean z +1.2 over 18 re-solves, against +0.2 for control languages. It is reported, not claimed.
 
 **Generation hypotheses (E3).** Fitted on odd folios and tested on even folios, with 30 replicates and Holm correction within each generator, every implemented generator fails all four line-position signatures in both Currier languages:
+
 - self-citation, table-and-grille and Naibbe-class fail 13–15 of the 17 signatures;
 - the line-initial glyph KL is 0.60 bits in A and 1.03 in B, against about 0.02 for the generators;
 - a paragraph bootstrap of the real text passes them (|z| < 1).
@@ -110,16 +120,19 @@ Even when detected, the oracle decryption reaches only *S* ≈ −2.48, against 
 **What the evidence supports.** Calibrated solver-versus-surrogate tests are informative only for simple to moderately homophonic glyph-level substitution of well-modelled alphabetic languages. Within that domain, the manuscript shows no signal.
 
 **What it does not cover:**
+
 - Hebrew, Arabic and vowelless plaintexts, which are underpowered;
 - verbose ciphers of the Naibbe class, which are invisible without the segmentation;
 - transposition, nulls, abbreviation and keys that change along the text.
 
 **Recommendations for future work:**
+
 - report power at the null order actually used;
 - run several real solves per cell;
 - test verbose hypotheses with segmentation-aware attacks.
 
 **Limitations of this study:**
+
 - our generators are reimplementations;
 - the plaintext models are Bible-trained;
 - the power estimates use small numbers of seeds per cell (2–4).
