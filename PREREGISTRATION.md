@@ -68,3 +68,20 @@ A 3M-iteration check showed that the 6-table Naibbe-class cipher with **oracle**
 New experiment P2S re-measures Naibbe-class power with the search budget scaled to the number of unit types: iterations = max(600,000, 7,500 × unit types in TRAIN). It covers oracle segmentation and the wh150p150 blind attack, 1 and 6 tables, 8,000 and 20,000 units, and 5 order-2 surrogates per cell.
 
 E1 used a fixed 600k iterations. Its multi-unit tokenisations (bpe40, wh200) may therefore be under-searched, and they are reported with that caveat.
+
+---
+## Outcome (written after all sweeps; applies the rules above as written)
+
+- **Rule 2 (positive finding).** Three E1 tests pass 2(a): B/wh200/hun, B/bpe40/grc and B/glyph/hun.
+  - All three pass 2(b), because the 5th-percentile planted margin is negative.
+  - All three fail 2(c), replication in hands 2 and 3 (E1H). Hungarian gives z = −0.9, −3.6, −0.3 and −7.3. Greek BPE was not testable in E1H, and Greek glyphs in hand 3 give z = 3.2 with Holm p = 0.096.
+  - **No positive finding.**
+  - E1H's single Holm survivor, H3/glyph/pol, also does not replicate: z = −0.57 in B and −1.11 in hand 2.
+- **Rule 3 (negative findings).** For the glyph and EVA tokenisations at 4,000 + 2,000 units, P1 power (≥ 2,000 units, ≤ 40 homophones, order-2 null) is 0.83–1.0 for lat, ita, deu, ces and eng. These classes are **disfavoured**.
+  - Power is 0.58–0.75 for heb, ara and lat_abj, so those are **untestable at this length**.
+  - P1 did not measure power for the other 18 language models, so they are not classified.
+  - bpe40 and wh200, the verbose classes, are **untestable**: P2 and P2S give blind-attack power ≤ 0.25.
+- **Post-hoc, not pre-registered:**
+  - the F1 re-solves, which show that the survivors came from single-solve luck;
+  - the plaintext-ceiling diagnostic;
+  - the finding that z computed from surrogate spread alone is overdispersed (sd 1.40 across 208 tests).
