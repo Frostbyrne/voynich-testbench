@@ -60,3 +60,4 @@ Fixes:
 - **Frequency term (hsolve):** the fitted objective now adds −KLW · n · KL(plaintext letter frequencies ‖ language unigram distribution), with KLW = 1. The reported statistic S is unchanged: the pure LM mean log-probability on held-out text.
 - **Iterations:** raised to 600,000.
 - **Null-order sensitivity:** P1 now also includes order-1 and order-3 Markov nulls (3 replicates each).
+- **E1H:** restricted to hands 1–3. Hands 4 and 5 have only 540 and 873 clean paragraph words, too few for a 4,000 + 2,000-unit block.

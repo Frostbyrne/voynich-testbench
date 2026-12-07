@@ -35,9 +35,9 @@ def e1():
     return jobs
 
 def e1h():
-    """Secondary: Davis hands 1-4, two attack tokenisations, all LMs, primary null only."""
+    """Secondary: Davis hands 1-3 (hands 4,5 have <900 paragraph words), two attack tokenisations, all LMs, primary null only."""
     jobs = []
-    for st, tok, lm in itertools.product(['H1', 'H2', 'H3', 'H4'], ['glyph', 'wh200'], LMS_ALL):
+    for st, tok, lm in itertools.product(['H1', 'H2', 'H3'], ['glyph', 'wh200'], LMS_ALL):
         base = dict(exp='E1H', stratum=st, tok=tok, lm=lm, train=TRAIN, test=TEST)
         jobs.append(dict(base, kind='real', rep=0))
         for r in range(5):
