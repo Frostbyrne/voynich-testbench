@@ -6,7 +6,7 @@ on:
     inputs:
       exp: {description: 'experiment id (E1,P1,P2,...)', required: true}
       shards: {description: 'number of shards', default: '3'}
-      iters: {description: 'SA iterations', default: '300000'}
+      iters: {description: 'SA iterations', default: '600000'}
       restarts: {description: 'SA restarts', default: '3'}
 permissions:
   contents: read
@@ -43,5 +43,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ inputs.exp }}-shard-${{ matrix.shard }}
+          name: ${{ inputs.exp }}-shard-${{ matrix.shard }}-${{ github.run_id }}
           path: out_${{ matrix.shard }}.jsonl

@@ -21,7 +21,7 @@ def solve(train_words, test_words, lm, restarts=4, iters=200000, seed=1, keyout=
         args = [HSOLVE, os.path.join(LMDIR, lm + '.bin'), fa, fb, str(restarts), str(iters), str(seed)]
         if keyout: args.append(keyout)
         r = subprocess.run(args, capture_output=True, text=True, check=True)
-    res = json.loads(r.stdout)
+    res = json.loads(r.stdout.replace('-nan', 'NaN').replace('nan', 'NaN').replace('inf', 'Infinity'))
     res['vocab'] = len(vocab)
     return res
 

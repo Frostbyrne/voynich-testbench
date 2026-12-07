@@ -50,3 +50,13 @@ The shared CI budget was cut to 3 concurrent jobs, so the compute was reduced:
 - **Davis hands 1–4:** moved to a secondary experiment (E1H) with tokenisations glyph and wh200 and the order-2 null only.
 - **Replicates per cell:** order-2 Markov × 5 (primary), order-1 × 2, order-3 × 2, shuffle × 1.
 - **Decision rule 2(c):** "replicates in another stratum" now means the corresponding E1H hands.
+
+## Amendment 2 (before any E1 result existed)
+Pilot planted-cipher runs (P1 v0, kept in `results/raw/P1_v0/` for transparency) exposed two solver defects:
+- **Degenerate keys.** A many-to-one key can collapse to a low-entropy plaintext that the 4-gram LM rates highly. This happened for every abjad-Latin case, real and surrogate alike.
+- **Search failures** on 69–80-homophone ciphers at 2,000–4,000 units.
+
+Fixes:
+- **Frequency term (hsolve):** the fitted objective now adds −KLW · n · KL(plaintext letter frequencies ‖ language unigram distribution), with KLW = 1. The reported statistic S is unchanged: the pure LM mean log-probability on held-out text.
+- **Iterations:** raised to 600,000.
+- **Null-order sensitivity:** P1 now also includes order-1 and order-3 Markov nulls (3 replicates each).

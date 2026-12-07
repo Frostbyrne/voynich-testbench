@@ -3,4 +3,6 @@ data/lang/
 data/lm/
 src/hsolve
 __pycache__/
-results/raw/
+results/raw/P1/
+results/raw/P2/
+results/raw/E1/

@@ -54,6 +54,9 @@ def p1():
                     jobs.append(dict(base, kind='real', rep=0))
                     for r in range(5):
                         jobs.append(dict(base, kind='markov', order=2, rep=r))
+                    for k in (1, 3):   # null-order sensitivity
+                        for r in range(3):
+                            jobs.append(dict(base, kind='markov', order=k, rep=r))
                     # wrong-language control: same ciphertext, different LM
                     wrong = 'ita' if lm != 'ita' else 'lat'
                     jobs.append(dict(base, kind='real', rep=0, lm_attack=wrong))
@@ -63,7 +66,7 @@ def p2():
     jobs = []
     for lm in ['lat', 'ita']:
         for nt in [1, 2, 6]:
-            for tok in ['glyph', 'half', 'wh150', 'wh300']:
+            for tok in ['oracle', 'glyph', 'wh150', 'wh150p150']:
                 for n in [2000, 8000, 20000]:
                     for seed in range(2):
                         base = dict(exp='P2', lm=lm, n_tables=nt, tok=tok, train=n, test=4000, seed=seed)

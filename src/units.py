@@ -79,7 +79,7 @@ def tokenise_lines(lines, scheme, model=None):
     if scheme.startswith('bpe'):
         return [apply_bpe(w, model) for w in words]
     if scheme == 'half': return [halves(w, model) for w in words]
-    if scheme.startswith('wh'):   # top-K word types whole, the rest split
+    if scheme.startswith('wh'):   # top-K word types whole, the rest split ('whKpM': M prefixes)
         keep, pre = model
         return [[w] if w in keep else halves(w, pre) for w in words]
     if scheme == 'word': return [[w] for w in words]
@@ -90,8 +90,9 @@ def fit_model(lines, scheme):
     if scheme.startswith('bpe'): return learn_bpe(words, int(scheme[3:]))
     if scheme == 'half': return learn_prefixes(words)
     if scheme.startswith('wh'):
-        K = int(scheme[2:])
-        return (set(w for w, _ in collections.Counter(words).most_common(K)), learn_prefixes(words))
+        K, _, M = scheme[2:].partition('p')
+        return (set(w for w, _ in collections.Counter(words).most_common(int(K))),
+                learn_prefixes(words, int(M) if M else 40))
     return None
 
 # ---------------------------------------------------------------- surrogates
@@ -157,51 +158,55 @@ def homophonic_plant(plain, n_units, seed, alloc='freq'):
     return out, {a: table[a] for a in alpha}
 
 # ---------------------------------------------------------------- Naibbe-class verbose cipher
-def vms_affix_inventory(lines, top_words=400, top_pre=120, top_suf=120):
-    """Frequent VMS word types, prefixes and suffixes (split at the
-    prefix/suffix boundary of the learned prefix inventory) used as the raw
-    material for Naibbe-class tables, as in Greshko (2025)."""
+def vms_affix_inventory(lines):
+    """Distinct VMS-derived material for Naibbe-class tables (after Greshko
+    2025): frequent whole word types, frequent word-initial strings (len 1-3)
+    as bigram prefixes, frequent word-final strings (len 1-4) as suffixes.
+    Ordered by frequency."""
     words = [w for l in lines for w in l['words']]
     wc = collections.Counter(words)
-    pre = learn_prefixes(words)
     pc, sc = collections.Counter(), collections.Counter()
     for w, c in wc.items():
-        h = halves(w, pre)
-        if len(h) == 2:
-            pc[h[0][:-1]] += c; sc[h[1][1:]] += c
-    return ([w for w, _ in wc.most_common(top_words)],
-            [p for p, _ in pc.most_common(top_pre)],
-            [s for s, _ in sc.most_common(top_suf)])
+        for k in range(1, min(3, len(w) - 1) + 1): pc[w[:k]] += c
+        for k in range(1, min(4, len(w) - 1) + 1): sc[w[-k:]] += c
+    return [w for w, _ in wc.most_common()], [p for p, _ in pc.most_common()], [x for x, _ in sc.most_common()]
 
-def naibbe_plant(plain, lines, seed, n_tables=6, ratios=(5, 2, 2, 2, 1, 1), p_uni=0.47):
-    """Naibbe-class verbose homophonic cipher (after Greshko 2025):
-    plaintext (spaces removed) is re-chunked into unigrams (p_uni) and bigrams;
-    each chunk is enciphered with one of n_tables tables chosen with the given
-    ratios; a unigram -> a whole word type, a bigram -> prefix(l1)+suffix(l2).
-    Bigram outputs that collide with any unigram word are re-drawn.
-    Returns (list of words as strings, key-info)."""
+def naibbe_plant(plain, lines, seed, n_tables=6, ratios=(5, 2, 2, 2, 1, 1), p_uni=0.47, oracle=False):
+    """Naibbe-class verbose homophonic cipher (after Greshko 2025).
+    Plaintext (spaces removed) is re-chunked into unigrams (prob p_uni) and
+    bigrams; each chunk is enciphered with one of n_tables tables chosen with
+    the given ratios: unigram -> a whole word type; bigram -> prefix(l1) +
+    suffix(l2).  All unigram words, prefixes and suffixes are distinct across
+    tables (so the cipher is decipherable given the tables); bigram outputs
+    that collide with a unigram word are re-drawn.
+    Returns words (strings); with oracle=True also the true unit tokenisation
+    (unigram word -> [word], bigram -> [prefix-, -suffix])."""
     rng = random.Random(seed)
     letters = [c for c in plain if c != ' ']
     alpha = sorted(set(letters))
     W, P, S = vms_affix_inventory(lines)
+    need = n_tables * len(alpha)
+    W, P, S = W[:2 * need], P[:need + 10], S[:2 * need]
+    if len(P) < need: raise ValueError('not enough distinct prefixes')
     rng.shuffle(W); rng.shuffle(P); rng.shuffle(S)
     ratios = list(ratios[:n_tables])
     tables = []
     for t in range(n_tables):
-        uni = {a: W[(t * len(alpha) + i) % len(W)] for i, a in enumerate(alpha)}
-        pre = {a: P[(t * len(alpha) + i) % len(P)] for i, a in enumerate(alpha)}
-        suf = {a: S[(t * len(alpha) + i) % len(S)] for i, a in enumerate(alpha)}
+        uni = {a: W[t * len(alpha) + i] for i, a in enumerate(alpha)}
+        pre = {a: P[t * len(alpha) + i] for i, a in enumerate(alpha)}
+        suf = {a: S[t * len(alpha) + i] for i, a in enumerate(alpha)}
         tables.append((uni, pre, suf))
     uniset = set(w for tb in tables for w in tb[0].values())
-    out, i = [], 0
+    out, otok, i = [], [], 0
     while i < len(letters):
         if rng.random() < p_uni or i == len(letters) - 1:
             t = rng.choices(range(n_tables), ratios)[0]
-            out.append(tables[t][0][letters[i]]); i += 1
+            w = tables[t][0][letters[i]]; out.append(w); otok.append([w]); i += 1
         else:
-            for _ in range(20):
+            for _ in range(50):
                 t = rng.choices(range(n_tables), ratios)[0]
-                w = tables[t][1][letters[i]] + tables[t][2][letters[i + 1]]
-                if w not in uniset: break
-            out.append(w); i += 2
+                p, x = tables[t][1][letters[i]], tables[t][2][letters[i + 1]]
+                if p + x not in uniset: break
+            out.append(p + x); otok.append([p + '-', '-' + x]); i += 2
+    if oracle: return out, otok
     return out, dict(n_tables=n_tables, alpha=''.join(alpha))

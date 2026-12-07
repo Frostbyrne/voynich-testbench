@@ -26,12 +26,14 @@ def build(text, N=4, D=0.75):
             lam = np.where(ctx > 0, D * types / np.maximum(ctx, 1), 1.0)
             Pk = np.where(ctx > 0, np.maximum(cnt - D, 0) / np.maximum(ctx, 1), 0.0) + lam * lower
         P = Pk.reshape(-1)
-    return alpha, np.log(P).astype(np.float32)
+    uni = np.bincount(s, minlength=A).astype(np.float64) + 0.5
+    return alpha, np.log(P).astype(np.float32), np.log(uni / uni.sum()).astype(np.float32)
 
-def write(path, A, N, logp):
+def write(path, A, N, logp, loguni):
     with open(path, 'wb') as f:
         np.array([A, N], dtype=np.int32).tofile(f)
         logp.astype(np.float32).tofile(f)
+        loguni.astype(np.float32).tofile(f)   # trailing unigram log-probs
 
 if __name__ == '__main__':
     src, out, N = sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 4
@@ -45,8 +47,8 @@ if __name__ == '__main__':
         # hold out the last 20% of each corpus for planted-plaintext controls
         cut = int(len(text) * 0.8)
         cut = text.rfind(' ', 0, cut)
-        alpha, lp = build(text[:cut], N)
-        write(os.path.join(out, name + '.bin'), len(alpha), N, lp)
+        alpha, lp, lu = build(text[:cut], N)
+        write(os.path.join(out, name + '.bin'), len(alpha), N, lp, lu)
         open(os.path.join(out, name + '.heldout.txt'), 'w').write(text[cut + 1:])
         meta[name] = dict(alphabet=''.join(alpha), A=len(alpha), N=N)
         print(name, len(alpha), flush=True)

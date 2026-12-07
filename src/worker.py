@@ -8,7 +8,7 @@ import units as U
 import jobs as J
 from run1 import solve, split_words
 
-ITERS, RESTARTS = 300000, 3
+ITERS, RESTARTS = 600000, 3
 _cache = {}
 
 def jseed(job):
@@ -44,9 +44,13 @@ def real_words(job):
         need = (job['train'] + job['test']) * 3
         start = plain.find(' ', (job['seed'] * 104729) % max(1, len(plain) - need)) + 1
         L = U.load_lines(lang='B')
-        cw, _ = U.naibbe_plant(plain[start:start + need], L, 2000 + job['seed'], n_tables=job['n_tables'])
-        lines = [dict(words=cw)]
-        ws = U.tokenise_lines(lines, job['tok'], U.fit_model(lines, job['tok']))
+        cw, otok = U.naibbe_plant(plain[start:start + need], L, 2000 + job['seed'],
+                                  n_tables=job['n_tables'], oracle=True)
+        if job['tok'] == 'oracle':
+            ws = otok   # attacker knows the exact segmentation (upper bound on power)
+        else:
+            lines = [dict(words=cw)]
+            ws = U.tokenise_lines(lines, job['tok'], U.fit_model(lines, job['tok']))
     _cache[key] = ws
     return ws
 
@@ -65,7 +69,8 @@ def run_job(job):
         tr, te = split_words(src, job['train'], job['test'])
         lm = job.get('lm_attack', job['lm'])
         r = solve(tr, te, lm, RESTARTS, ITERS, s % 100000)
-        out = dict(job, **{k: r[k] for k in ('train', 'test', 'units', 'test_unseen', 'n_train', 'n_test', 'restarts')})
+        out = dict(job, S_train=r['train'], S_test=r['test'],
+                   **{k: r[k] for k in ('units', 'test_unseen', 'n_train', 'n_test', 'restarts')})
     except Exception as e:
         out = dict(job, error=repr(e))
     out['sec'] = round(time.time() - t, 1)
@@ -75,7 +80,7 @@ if __name__ == '__main__':
     exp, shard, nsh, procs, outf = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
     if len(sys.argv) > 6: ITERS = int(sys.argv[6])
     if len(sys.argv) > 7: RESTARTS = int(sys.argv[7])
-    alljobs = J.EXPS[exp]()
+    alljobs = [j for e in exp.split('+') for j in J.EXPS[e]()]
     mine = [j for i, j in enumerate(alljobs) if i % nsh == shard]
     # group by real-text key so the per-process cache is effective
     done = set()

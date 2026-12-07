@@ -23,7 +23,12 @@
 #include <stdint.h>
 
 static int A, N, NUL;
-static float *LM;
+static float *LM, *LU;
+static double KLW = 1.0;
+static int *lcount;  /* plaintext letter counts (non-null) */
+/* frequency penalty: -KLW * sum_l c_l log(c_l/(m p_l)) ; m = total */
+static inline double ft(int c, int m, int l){ return c>0 ? -KLW*c*(log((double)c/m) - LU[l]) : 0.0; }
+static double freqterm(int m){ double s=0; for(int l=0;l<A;l++) s+=ft(lcount[l],m,l); return s; }
 static uint64_t rs;
 static inline uint64_t rnd(void){ rs ^= rs<<13; rs ^= rs>>7; rs ^= rs<<17; return rs; }
 static inline double urand(void){ return (rnd()>>11)*(1.0/9007199254740992.0); }
@@ -46,7 +51,9 @@ static int compact(const int *c, int n, const int *key, int *q, int *cpos){
 static double score_q(const int *q, int m){ double s=0; for(int i=0;i+N<=m;i++) s+=win(q,i); return s; }
 static double nullpen;
 static double total(const int *c,int n,const int *key,int *q,int *cpos,int *mout){
-  int m=compact(c,n,key,q,cpos); *mout=m; return score_q(q,m) - nullpen*(n-m);
+  int m=compact(c,n,key,q,cpos); *mout=m;
+  for(int l=0;l<A;l++) lcount[l]=0; for(int i=0;i<m;i++) lcount[q[i]]++;
+  return score_q(q,m) - nullpen*(n-m) + freqterm(m);
 }
 
 int main(int argc, char **argv){
@@ -54,12 +61,17 @@ int main(int argc, char **argv){
   FILE *f=fopen(argv[1],"rb"); if(!f){perror(argv[1]);return 1;}
   int hdr[2]; if(fread(hdr,4,2,f)!=2) return 1; A=hdr[0]; N=hdr[1];
   int64_t sz=1; for(int i=0;i<N;i++) sz*=A;
-  LM=malloc(sz*sizeof(float)); if(fread(LM,4,sz,f)!=(size_t)sz){fprintf(stderr,"lm short\n");return 1;} fclose(f);
+  LM=malloc(sz*sizeof(float)); if(fread(LM,4,sz,f)!=(size_t)sz){fprintf(stderr,"lm short\n");return 1;}
+  LU=malloc(A*sizeof(float)); if(fread(LU,4,A,f)!=(size_t)A){ for(int i=0;i<A;i++) LU[i]=-logf((float)A); }
+  fclose(f);
   int usenull = getenv("HS_NULL") && atoi(getenv("HS_NULL"));
+  if(getenv("HS_KLW")) KLW=atof(getenv("HS_KLW"));
+  lcount=calloc(A+1,sizeof(int));
   NUL = usenull ? A : -1;
   int L = A + (usenull?1:0);
   { double m=0; for(int64_t i=0;i<sz;i++) m+=LM[i]*expf(LM[i]); m/= (double)(sz/A); /* entropy-ish avg logp */
-    nullpen = getenv("HS_NULLPEN")? atof(getenv("HS_NULLPEN")) : -m; }
+    nullpen = getenv("HS_NULLPEN")? atof(getenv("HS_NULLPEN")) : -m;
+    if(!usenull || !isfinite(nullpen)) nullpen = usenull ? 2.5 : 0.0; }
   int n, nt, U=0;
   int *c=readseq(argv[2],&n,&U), *ct=readseq(argv[3],&nt,&U); U++;
   int R=atoi(argv[4]); long iters=atol(argv[5]);
@@ -91,7 +103,10 @@ int main(int argc, char **argv){
         d=0; for(int k=0;k<mm;k++) d-=win(q,wl[k]);
         for(int k=0;k<cnt[u];k++) q[cpos[occ[u][k]]]=nw;
         for(int k=0;k<mm;k++) d+=win(q,wl[k]);
-        if(d>=0 || urand()<exp(d/T)){ key[u]=nw; s+=d; }
+        int co=lcount[old], cn=lcount[nw], cu=cnt[u];
+        double fd = ft(co-cu,m,old)+ft(cn+cu,m,nw)-ft(co,m,old)-ft(cn,m,nw);
+        d+=fd;
+        if(d>=0 || urand()<exp(d/T)){ key[u]=nw; s+=d; lcount[old]-=cu; lcount[nw]+=cu; }
         else { for(int k=0;k<cnt[u];k++) q[cpos[occ[u][k]]]=old; continue; }
       } else {
         key[u]=nw; double s2=total(c,n,key,q,cpos,&m); d=s2-s;
@@ -114,9 +129,11 @@ int main(int argc, char **argv){
         for(int l=0;l<A;l++){ if(l==old) continue;
           for(int k=0;k<cnt[u];k++) q[cpos[occ[u][k]]]=l;
           double t=0; for(int k=0;k<mm;k++) t+=win(q,wl[k]);
+          int cu=cnt[u];
+          t += ft(lcount[old]-cu,m,old)+ft(lcount[l]+cu,m,l)-ft(lcount[old],m,old)-ft(lcount[l],m,l);
           if(t-base>bd+1e-9){bd=t-base; bl=l;} }
         for(int k=0;k<cnt[u];k++) q[cpos[occ[u][k]]]=bl;
-        if(bl!=old){ key[u]=bl; s+=bd; improved=1; }
+        if(bl!=old){ key[u]=bl; s+=bd; improved=1; lcount[old]-=cnt[u]; lcount[bl]+=cnt[u]; }
       }
     }
     s=total(c,n,key,q,cpos,&m);
