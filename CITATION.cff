@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this testbench or its results, please cite it as below."
+title: "voynich-testbench: calibrated, pre-registered decipherability tests on the Voynich manuscript"
+type: software
+authors:
+  - name: "voynich-testbench contributors"
+repository-code: "https://github.com/Frostbyrne/voynich-testbench"
+url: "https://frostbyrne.github.io/voynich-testbench/"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-07"
+keywords: [Voynich manuscript, cryptanalysis, homophonic cipher, verbose cipher, Naibbe cipher, statistical power, surrogate data]
+references:
+  - type: data
+    title: "ZL transliteration of the Voynich MS, version 3b"
+    authors: [{family-names: Zandbergen, given-names: René}, {family-names: Landini, given-names: Gabriel}]
+    url: "https://www.voynich.nu/data/ZL3b-n.txt"
