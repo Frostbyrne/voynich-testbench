@@ -28,7 +28,7 @@ def real_words(job):
     key = (job['exp'], job.get('stratum'), job.get('tok'), job['lm'], job.get('hom'),
            job.get('n_tables'), job.get('seed'), job['train'], job['test'], job.get('transcr'), job.get('offset'))
     if key in _cache: return _cache[key]
-    if job['exp'] in ('E1', 'E1H', 'F1'):
+    if job['exp'] in ('E1', 'E1H', 'F1', 'E1N'):
         L = stratum_lines(job['stratum'], job.get('transcr', 'zl'))
         ws = U.tokenise_lines(L, job['tok'], U.fit_model(L, job['tok']))
         off = job.get('offset', 0)

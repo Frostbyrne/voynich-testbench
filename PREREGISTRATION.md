@@ -91,3 +91,21 @@ E1 used a fixed 600k iterations. Its multi-unit tokenisations (bpe40, wh200) may
 - **Oracle segmentation** comes from the published tables. 52,641 units, 396 unit types, 0 misaligned tokens.
 - **Blind tokenisations:** wh150p150, wh200 and glyph, as used on the manuscript.
 - **Design:** 8,000 and 20,000 TRAIN units; 2 disjoint blocks; search budget scaled to unit types (7,500 per type); 5 order-2 surrogates per cell.
+
+## Amendment 5 (before any E1N result existed): a blind segmentation attack on Naibbe-class ciphers
+**`seg2`** (`src/seg2.py`) is an unsupervised two-morph segmentation. Each word type is either kept whole or split into prefix + suffix, by hard-EM with an MDL cost of λ = 50 nats per new unit type.
+- On Greshko's ciphertext it reproduces the true (oracle) segmentation for 84.7% of tokens. The fixed-rule tokenisers wh150p150 and wh200 manage 70% and 60%.
+- λ was chosen on this Naibbe sample, so the P3 power estimate for seg2 is optimistic. The manuscript sample was not used for tuning.
+
+**P3 extension:** tokenisation `seg2_50` is added to P3 (Greshko's ciphertext; 8,000 and 20,000 units; 2 blocks).
+
+**E1N:** the `seg2_50` attack on the manuscript.
+- **Strata:** Currier B (20,000 + 4,000 units) and Currier A (12,000 + 4,000).
+- **Language models:** lat, ita, deu, ces, fra, spa, heb, lat_abj.
+- **Per cell:** 3 real solves and 5 order-2 surrogates.
+
+**E1N decision rules (fixed now):**
+- **(i) Relevance.** E1N is interpreted only if seg2 detects Greshko's ciphertext at 20,000 units in at least one of 2 P3 blocks. Otherwise it is reported as uninformative.
+- **(ii) Signal.** A cell signals when the *mean* z of its 3 real solves exceeds the Holm-corrected one-sided threshold over 16 cells (α = 0.05), using the cell's own surrogate standard deviation.
+- **(iii) Decipherment-level fit.** A signalling cell additionally needs the mean held-out S of its real solves to reach the 5th percentile of genuine plaintext for that language (`results/lm_ceilings.json`).
+- **Claims.** Only (ii) and (iii) together would be claimed as evidence for a Naibbe-class cipher in that language.

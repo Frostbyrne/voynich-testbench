@@ -81,13 +81,27 @@ def p3():
     vs blind tokenisations used on the manuscript; two disjoint blocks; search budget
     scaled to unit count; 5 order-2 surrogates per cell."""
     jobs = []
-    for tok in ['oracle', 'wh150p150', 'wh200', 'glyph']:
+    for tok in ['oracle', 'wh150p150', 'wh200', 'glyph', 'seg2_50']:
         for n in [8000, 20000]:
             for seed in range(2):           # seed = block index (offset 0 / 26000 units)
                 base = dict(exp='P3', lm='lat', tok=tok, train=n, test=4000, seed=seed, ipu=7500)
                 jobs.append(dict(base, kind='real', rep=0))
                 for r in range(5):
                     jobs.append(dict(base, kind='markov', order=2, rep=r))
+    return jobs
+
+def e1n():
+    """Amendment 5: the blind MDL segmentation attack (seg2, lambda=50) on the manuscript.
+    Currier B: 20,000 train + 4,000 test units; Currier A: 12,000 + 4,000 (all of A).
+    3 real solves (solver seeds) per cell + 5 order-2 surrogates; iterations scaled to unit types."""
+    jobs = []
+    for st, ntr in (('B', 20000), ('A', 12000)):
+        for lm in ['lat', 'ita', 'deu', 'ces', 'fra', 'spa', 'heb', 'lat_abj']:
+            base = dict(exp='E1N', stratum=st, tok='seg2_50', lm=lm, train=ntr, test=4000, ipu=7500)
+            for r in range(3):
+                jobs.append(dict(base, kind='real', rep=r))
+            for r in range(5):
+                jobs.append(dict(base, kind='markov', order=2, rep=r))
     return jobs
 
 def p2s():
@@ -124,7 +138,7 @@ def f1():
                         jobs.append(dict(base, kind='markov', order=2, rep=r))
     return jobs
 
-EXPS = {'P3': p3, 'F1': f1, 'P2S': p2s, 'E1': e1, 'E1H': e1h, 'P1': p1, 'P2': p2}
+EXPS = {'E1N': e1n, 'P3': p3, 'F1': f1, 'P2S': p2s, 'E1': e1, 'E1H': e1h, 'P1': p1, 'P2': p2}
 
 if __name__ == '__main__':
     for e in sys.argv[1:]:
