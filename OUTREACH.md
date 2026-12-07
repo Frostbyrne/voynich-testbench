@@ -6,6 +6,7 @@ The rule for this log: only verified results are shared, with one post per venue
 | date | what | where | status |
 |---|---|---|---|
 | 2026-12-07 | Public repo with description, topics, README headline, CITATION.cff, MIT licence | https://github.com/Frostbyrne/voynich-testbench | done |
+| 2026-12-07 | Question issue on prior-work repo (order-3 null power) | https://github.com/lrozanova/voynich-units/issues/1 | open |
 | 2026-12-07 | GitHub Pages write-up | https://frostbyrne.github.io/voynich-testbench/ | done |
 | 2026-12-07 | Tagged release v1.0.0, then v1.1.0 (adds P3, Greshko's actual Naibbe ciphertext) | https://github.com/Frostbyrne/voynich-testbench/releases | done |
 
@@ -25,12 +26,12 @@ The rule for this log: only verified results are shared, with one post per venue
   >
   > Criticism welcome, especially of my self-citation and Naibbe re-implementations. The signature benchmark (src/e3_*.py) accepts any generator that outputs lines of EVA words.
 
-### 2. Courtesy note to the authors of arXiv:2608.17096 (lrozanova/voynich-units)
+### 2. Question to the authors of arXiv:2608.17096 (lrozanova/voynich-units) [FILED]
 - **URL:** https://github.com/lrozanova/voynich-units/issues (an issue is appropriate only as a question, not a bug report)
 - **Title:** Question: power of the order-3 Markov null at your LM order?
 - **Body:**
   > Thanks for releasing your code. In an independent pre-registered study (https://github.com/Frostbyrne/voynich-testbench), I found that the real-vs-surrogate statistic loses almost all power once the surrogate preserves (LM order − 1)-grams. With an order-4 character LM, planted ciphers were detected about 6% of the time against an order-3 surrogate, against 50–100% for order 2. Your setup differs (BPE classes, trigram LMs, near-bijective mapping), so this may not carry over. I'd be curious whether your planted-cipher differentials hold up when the surrogate order is matched to the LM order. Data and code are in the repo above.
-- **Status:** not filed. It is a methodological question, not a confirmed bug in their code, so it is left for a human to decide.
+- **Status:** FILED 2026-12-07 as a question, after verifying from their code that the null is an order-3 generator: https://github.com/lrozanova/voynich-units/issues/1 (open)
 
 ### 3. Voynich Conference 2026 (Univ. of Malta, 9 Dec 2026)
 - **URL:** https://www.um.edu.mt/events/voynich2026/
