@@ -1,5 +1,7 @@
 # voynich-testbench
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25011774.svg)](https://doi.org/10.5281/zenodo.25011774)
+
 **Calibrated, pre-registered decipherability tests on the Voynich manuscript (Beinecke MS 408).**
 Write-up: https://frostbyrne.github.io/voynich-testbench/ · Preprint (PDF): https://frostbyrne.github.io/voynich-testbench/voynich-testbench-preprint.pdf
 
