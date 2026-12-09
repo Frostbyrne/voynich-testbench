@@ -15,3 +15,4 @@ references:
     title: "ZL transliteration of the Voynich MS, version 3b"
     authors: [{family-names: Zandbergen, given-names: René}, {family-names: Landini, given-names: Gabriel}]
     url: "https://www.voynich.nu/data/ZL3b-n.txt"
+doi: "10.5281/zenodo.25011774"
